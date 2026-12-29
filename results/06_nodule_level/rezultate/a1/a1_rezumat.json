@@ -1,0 +1,202 @@
+{
+ "fix": {
+  "doza_50": {
+   "soarta": {
+    "kept": 1114,
+    "lost": 7,
+    "recovered": 2,
+    "missed_both": 63
+   },
+   "pierduti_sub_6mm": 2,
+   "pierduti_peste_10mm": 1,
+   "pierduti_peste_10mm_posibila_deplasare": 0,
+   "pierduti_juxtapleurali": 4,
+   "pierduti_posibila_deplasare_total": 0,
+   "diametru_median_pierduti": 8.256573426,
+   "pierduti_pe_grupe": {
+    "3-<4 mm": 2,
+    "4-<6 mm": 0,
+    "6-<8 mm": 0,
+    "8-<15 mm": 5,
+    ">=15 mm": 0
+   }
+  },
+  "doza_25": {
+   "soarta": {
+    "kept": 1106,
+    "lost": 15,
+    "recovered": 4,
+    "missed_both": 61
+   },
+   "pierduti_sub_6mm": 10,
+   "pierduti_peste_10mm": 1,
+   "pierduti_peste_10mm_posibila_deplasare": 0,
+   "pierduti_juxtapleurali": 7,
+   "pierduti_posibila_deplasare_total": 0,
+   "diametru_median_pierduti": 4.864259951,
+   "pierduti_pe_grupe": {
+    "3-<4 mm": 2,
+    "4-<6 mm": 8,
+    "6-<8 mm": 2,
+    "8-<15 mm": 2,
+    ">=15 mm": 1
+   }
+  },
+  "doza_10": {
+   "soarta": {
+    "kept": 1077,
+    "lost": 44,
+    "recovered": 4,
+    "missed_both": 61
+   },
+   "pierduti_sub_6mm": 27,
+   "pierduti_peste_10mm": 6,
+   "pierduti_peste_10mm_posibila_deplasare": 0,
+   "pierduti_juxtapleurali": 18,
+   "pierduti_posibila_deplasare_total": 0,
+   "diametru_median_pierduti": 5.0395064335,
+   "pierduti_pe_grupe": {
+    "3-<4 mm": 6,
+    "4-<6 mm": 21,
+    "6-<8 mm": 5,
+    "8-<15 mm": 8,
+    ">=15 mm": 4
+   }
+  }
+ },
+ "per_fold": {
+  "doza_50": {
+   "soarta": {
+    "kept": 1117,
+    "lost": 4,
+    "recovered": 2,
+    "missed_both": 63
+   },
+   "pierduti_sub_6mm": 2,
+   "pierduti_peste_10mm": 0,
+   "pierduti_peste_10mm_posibila_deplasare": 0,
+   "pierduti_juxtapleurali": 2,
+   "pierduti_posibila_deplasare_total": 0,
+   "diametru_median_pierduti": 6.350787768,
+   "pierduti_pe_grupe": {
+    "3-<4 mm": 0,
+    "4-<6 mm": 2,
+    "6-<8 mm": 1,
+    "8-<15 mm": 1,
+    ">=15 mm": 0
+   }
+  },
+  "doza_25": {
+   "soarta": {
+    "kept": 1104,
+    "lost": 17,
+    "recovered": 4,
+    "missed_both": 61
+   },
+   "pierduti_sub_6mm": 13,
+   "pierduti_peste_10mm": 1,
+   "pierduti_peste_10mm_posibila_deplasare": 0,
+   "pierduti_juxtapleurali": 6,
+   "pierduti_posibila_deplasare_total": 0,
+   "diametru_median_pierduti": 4.864259951,
+   "pierduti_pe_grupe": {
+    "3-<4 mm": 2,
+    "4-<6 mm": 11,
+    "6-<8 mm": 1,
+    "8-<15 mm": 2,
+    ">=15 mm": 1
+   }
+  },
+  "doza_10": {
+   "soarta": {
+    "kept": 1085,
+    "lost": 36,
+    "recovered": 4,
+    "missed_both": 61
+   },
+   "pierduti_sub_6mm": 22,
+   "pierduti_peste_10mm": 5,
+   "pierduti_peste_10mm_posibila_deplasare": 0,
+   "pierduti_juxtapleurali": 17,
+   "pierduti_posibila_deplasare_total": 0,
+   "diametru_median_pierduti": 5.1618475855,
+   "pierduti_pe_grupe": {
+    "3-<4 mm": 3,
+    "4-<6 mm": 19,
+    "6-<8 mm": 5,
+    "8-<15 mm": 5,
+    ">=15 mm": 4
+   }
+  }
+ },
+ "intern_comun": {
+  "doza_50": {
+   "soarta": {
+    "kept": 1113,
+    "lost": 8,
+    "recovered": 2,
+    "missed_both": 63
+   },
+   "pierduti_sub_6mm": 2,
+   "pierduti_peste_10mm": 1,
+   "pierduti_peste_10mm_posibila_deplasare": 0,
+   "pierduti_juxtapleurali": 4,
+   "pierduti_posibila_deplasare_total": 0,
+   "diametru_median_pierduti": 8.1877782225,
+   "pierduti_pe_grupe": {
+    "3-<4 mm": 2,
+    "4-<6 mm": 0,
+    "6-<8 mm": 1,
+    "8-<15 mm": 5,
+    ">=15 mm": 0
+   }
+  },
+  "doza_25": {
+   "soarta": {
+    "kept": 1106,
+    "lost": 15,
+    "recovered": 4,
+    "missed_both": 61
+   },
+   "pierduti_sub_6mm": 10,
+   "pierduti_peste_10mm": 1,
+   "pierduti_peste_10mm_posibila_deplasare": 0,
+   "pierduti_juxtapleurali": 7,
+   "pierduti_posibila_deplasare_total": 0,
+   "diametru_median_pierduti": 4.864259951,
+   "pierduti_pe_grupe": {
+    "3-<4 mm": 2,
+    "4-<6 mm": 8,
+    "6-<8 mm": 2,
+    "8-<15 mm": 2,
+    ">=15 mm": 1
+   }
+  },
+  "doza_10": {
+   "soarta": {
+    "kept": 1077,
+    "lost": 44,
+    "recovered": 4,
+    "missed_both": 61
+   },
+   "pierduti_sub_6mm": 27,
+   "pierduti_peste_10mm": 6,
+   "pierduti_peste_10mm_posibila_deplasare": 0,
+   "pierduti_juxtapleurali": 18,
+   "pierduti_posibila_deplasare_total": 0,
+   "diametru_median_pierduti": 5.0395064335,
+   "pierduti_pe_grupe": {
+    "3-<4 mm": 6,
+    "4-<6 mm": 21,
+    "6-<8 mm": 5,
+    "8-<15 mm": 8,
+    ">=15 mm": 4
+   }
+  }
+ },
+ "localizare": {
+  "noduli_cu_masca": 1186,
+  "juxtapleurali": 305,
+  "criteriu": "distanta centru-perete - raza <= 1.0 mm (masca automata, de verificat vizual pe un esantion)"
+ }
+}

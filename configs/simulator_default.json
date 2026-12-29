@@ -1,0 +1,20 @@
+{
+  "geometry": {"n_views": 1152, "n_det": 736, "sid_mm": 595.0, "fov_mm": 500.0},
+  "filter": {"name": "scan", "cutoff": 1.0},
+  "bowtie_strength": 4.5,
+  "tcm_strength": 0.0,
+  "electronic_noise_var": 0.0,
+  "noise_domain": "log",
+  "counts_floor": 1.0,
+  "mu_water_per_mm": 0.0192,
+  "I0_ref": 100000.0,
+  "calibration": {"mode": "per_slice", "hu_min": -150.0, "hu_max": 150.0, "erode_px": 4,
+                  "blur_sigma_px": 1.5, "min_pixels": 400, "smooth_slices": 9,
+                  "sigma_correction": 1.0},
+  "z_noise_sigma_slices": 0.0,
+  "air_threshold_hu": -1500.0,
+  "slice_batch": 8,
+  "view_chunk_fwd": 48,
+  "view_chunk_bp": 32,
+  "_note": "Provisional defaults (before calibration). The experiments use configs/simulator_mayo_calibrated.json."
+}

@@ -1,0 +1,11 @@
+--- /data/noise_study/monai_det/tutorials/detection/luna16_training.py.orig	2026-10-04 18:48:08.578575930 +0300
++++ /data/noise_study/monai_det/tutorials/detection/luna16_training.py	2026-10-05 17:56:52.477860390 +0300
+@@ -136,7 +136,7 @@
+         train_ds,
+         batch_size=1,
+         shuffle=True,
+-        num_workers=7,
++        num_workers=28,
+         pin_memory=torch.cuda.is_available(),
+         collate_fn=no_collation,
+         persistent_workers=True,

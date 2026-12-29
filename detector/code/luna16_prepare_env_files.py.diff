@@ -1,0 +1,15 @@
+--- /data/noise_study/monai_det/tutorials/detection/luna16_prepare_env_files.py.orig	2026-10-04 15:57:28.532585664 +0300
++++ /data/noise_study/monai_det/tutorials/detection/luna16_prepare_env_files.py	2026-10-04 16:05:51.404657061 +0300
+@@ -17,9 +17,9 @@
+ 
+ def main():
+     #  ------------- Modification starts -------------
+-    raw_data_base_dir = "/orig_datasets/"  # the directory of the raw images
+-    resampled_data_base_dir = "/datasets/"  # the directory of the resampled images
+-    downloaded_datasplit_dir = "LUNA16_datasplit"  # the directory of downloaded data split files
++    raw_data_base_dir = "/data/noise_study/monai_det/raw_flat/"  # the directory of the raw images
++    resampled_data_base_dir = "/data/noise_study/monai_det/resampled/"  # the directory of the resampled images
++    downloaded_datasplit_dir = "/data/noise_study/monai_det/datasplit/LUNA16_datasplit"  # the directory of downloaded data split files
+ 
+     out_trained_models_dir = "trained_models"  # the directory to save trained model weights
+     out_tensorboard_events_dir = "tfevent_train"  # the directory to save tensorboard training curves

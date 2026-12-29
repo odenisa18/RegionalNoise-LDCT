@@ -1,0 +1,10 @@
+--- /data/noise_study/monai_det/tutorials/detection/generate_transforms.py.orig	2026-10-05 17:59:12.500764737 +0300
++++ /data/noise_study/monai_det/tutorials/detection/generate_transforms.py	2026-10-05 17:59:12.504764705 +0300
+@@ -118,6 +118,7 @@
+                 pos=1,
+                 neg=1,
+             ),
++            DeleteItemsd(keys=["mask_image"]),
+             RandZoomd(
+                 keys=[image_key],
+                 prob=0.2,

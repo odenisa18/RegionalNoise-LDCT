@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""A5: observational analysis of the natural noise, v2 (fixes the problems found in v1 on 25 Nov 2026).
+
+  1. the SIMULATED model no longer mixes the natural between-scan variation: the noise effect is estimated WITHIN the
+     same scan (all 4 conditions, with log2(natural noise of the scan) as covariate), so b1 comes only from our noise;
+  2. the noise of the simulated scans is the MEASURED one (A5a: zgomot_simulat_masurat.json), not the nominal
+     sigma/sqrt(f); without A5a the nominal is used and the result is marked provisional;
+  3. natural vs simulated is compared on the DIFFERENCE log(OR_sim) - log(OR_nat), with a CI from a COMMON bootstrap
+     over scans (same resamples for both), not by overlapping two intervals;
+  4. all CIs account for the correlation of nodules within a scan (bootstrap over scans);
+  5. the natural model is reported and adjusted for manufacturer (GE), kernel (BONE) and slice thickness;
+  6. besides "detected at threshold" (fixed 0.4263 and per fold from A3), a THRESHOLD-FREE outcome:
+     logit(score) ~ same variables (linear regression).
+Interpretation: observational association (patient, kernel, scanner can confound); no power for equivalence.
+Writes <rezultate/pas5>/doza_naturala_v2.json and doza_naturala_v2.png.
+
+  python natural_noise_v2.py          # after A1 (step 7) and A5a; a few minutes, CPU
+"""
+import argparse
+import json
+import math
+import os
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+P7 = os.path.normpath(os.path.join(HERE, "..", "06_nodule_level"))
+sys.path.insert(0, P7)
+from nodule_common import (CONDS, FRAC, PAS4, PAS5, PAS7, cluster_boot_index, load_thresholds, logistic, pct,  # noqa: E402
+                        read_csv, thr_for)
+
+
+def ols(X, y, w):
+    W = np.sqrt(w)[:, None]
+    return np.linalg.lstsq(X * W, y * W[:, 0], rcond=None)[0]
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--bootstrap", type=int, default=1000)
+    a = ap.parse_args()
+    p1 = os.path.join(PAS7, "a1", "noduli_toate.csv")
+    if not os.path.exists(p1):
+        sys.exit(f"missing {p1}: run a1_lost_nodules.py first (step 7)")
+    rows = read_csv(p1)
+    info = json.load(open(os.path.join(PAS4, "simulare_info.json")))
+    meta_p = os.path.join(PAS5, "metadate_dicom.json")
+    meta = json.load(open(meta_p)) if os.path.exists(meta_p) else {}
+    mz_p = os.path.join(PAS5, "zgomot_simulat_masurat.json")
+    mz = json.load(open(mz_p))["scanari"] if os.path.exists(mz_p) else {}
+    sursa = "masurat (A5a)" if mz else "NOMINAL sigma/sqrt(f) - PROVIZORIU, ruleaza a5a_measure_simulated_noise.py"
+    print(f"noise of the simulated scans: {sursa}")
+
+    keep = [r for r in rows if np.isfinite(info.get(r["seriesuid"], {}).get("sigma_measured_median_hu", np.nan))]
+    uids = np.array([r["seriesuid"] for r in keep])
+    sig_nat = np.array([info[u]["sigma_measured_median_hu"] for u in uids])
+    diam = np.array([float(r["diameter_mm"]) for r in keep])
+    fold = np.array([int(r["fold"]) for r in keep])
+    score = {c: np.array([float(r[f"score_{c}"]) for r in keep]) for c in CONDS}
+
+    def sig_cond(c):
+        if c == "original":
+            return sig_nat
+        f = FRAC[c]
+        if mz:
+            return np.array([mz.get(u, {}).get(f"sigma_d{f:g}", np.nan) for u in uids])
+        return sig_nat / math.sqrt(f)
+
+    sig = {c: sig_cond(c) for c in CONDS}
+    ok = np.all([np.isfinite(sig[c]) for c in CONDS], axis=0)
+    if (~ok).any():
+        print(f"(skipping {int((~ok).sum())} nodules without measured noise for all doses)")
+    m = lambda u, k: (meta.get(u) or {}).get(k)  # noqa: E731
+    ge = np.array([1.0 if str(m(u, "manufacturer") or "").upper().startswith("GE") else 0.0 for u in uids])
+    bone = np.array([1.0 if str(m(u, "kernel") or "").upper() == "BONE" else 0.0 for u in uids])
+    thick = np.array([float(m(u, "slice_thickness_mm") or np.nan) for u in uids])
+    has_meta = bool(meta) and np.isfinite(thick[ok]).all()
+
+    thrs = {k: v for k, v in load_thresholds().items() if k in ("fix", "per_fold")}
+    thr_nod = {t: np.array([thr_for(v, f) for f in fold]) for t, v in thrs.items()}
+
+    # design matrices; rows = (nodule, condition); nod = nodule index (for the bootstrap over scans)
+    idx = np.where(ok)[0]
+    l2d, l2nat = np.log2(diam), np.log2(sig_nat)
+    nat_X = {"neajustat": np.column_stack([np.ones(len(idx)), l2nat[idx], l2d[idx]])}
+    if has_meta:
+        nat_X["ajustat"] = np.column_stack([np.ones(len(idx)), l2nat[idx], l2d[idx], ge[idx], bone[idx],
+                                            np.log2(thick[idx])])
+    sim_rows = np.concatenate([idx for _ in CONDS])
+    sim_cond = np.concatenate([[c] * len(idx) for c in CONDS])
+    sim_X = np.column_stack([np.ones(len(sim_rows)), np.concatenate([np.log2(sig[c][idx]) for c in CONDS]),
+                             l2d[sim_rows], l2nat[sim_rows]])
+    sim_score = np.concatenate([score[c][idx] for c in CONDS])
+    nat_score = score["original"][idx]
+
+    def logit_s(s):
+        s = np.clip(s, 0.01, 0.99)
+        return np.log(s / (1 - s))
+
+    outcomes = {f"detectat_prag_{t}": (lambda t=t: ((nat_score >= thr_nod[t][idx]).astype(float),
+                                                     (sim_score >= thr_nod[t][sim_rows]).astype(float)))
+                for t in thr_nod}
+    outcomes["logit_scor_fara_prag"] = lambda: (logit_s(nat_score), logit_s(sim_score))
+
+    def fit(kind, X, y, w):
+        if kind == "logit":
+            return logistic(X, y, w=w)[1]
+        return ols(X, y, w)[1]
+
+    R = {"sursa_zgomot_simulat": sursa, "n_noduli": int(len(idx)), "n_scanari": int(len(np.unique(uids[idx]))),
+         "bootstrap": a.bootstrap, "modele": {}}
+    scan_idx = uids[idx]
+    for oname, of in outcomes.items():
+        y_nat, y_sim = of()
+        kind = "liniar" if oname.startswith("logit_scor") else "logit"
+        res = {}
+        est = {k: fit(kind, X, y_nat, np.ones(len(y_nat))) for k, X in nat_X.items()}
+        est["simulat_in_scanare"] = fit(kind, sim_X, y_sim, np.ones(len(y_sim)))
+        boots = {k: [] for k in est}
+        for w in cluster_boot_index(scan_idx, a.bootstrap, seed=3):
+            w = w.astype(float)
+            ws = np.concatenate([w for _ in CONDS])
+            for k, X in nat_X.items():
+                boots[k].append(fit(kind, X, y_nat, w))
+            boots["simulat_in_scanare"].append(fit(kind, sim_X, y_sim, ws))
+        tr = (lambda b: float(math.exp(b))) if kind == "logit" else (lambda b: float(b))
+        lab = "OR_la_dublarea_zgomotului" if kind == "logit" else "schimbare_logit_scor_la_dublarea_zgomotului"
+        for k in est:
+            bb = np.asarray(boots[k])
+            res[k] = {lab: tr(est[k]), "IC95": [tr(pct(bb, 2.5)), tr(pct(bb, 97.5))]}
+        for k in nat_X:
+            d = np.asarray(boots["simulat_in_scanare"]) - np.asarray(boots[k])
+            de = est["simulat_in_scanare"] - est[k]
+            res[f"diferenta_simulat_minus_natural_{k}"] = {
+                ("raport_OR" if kind == "logit" else "diferenta"): tr(de),
+                "IC95_bootstrap_comun": [tr(pct(d, 2.5)), tr(pct(d, 97.5))]}
+        R["modele"][oname] = res
+
+    # sensitivity per noise bin, natural vs simulated, with CI over scans (for the figure)
+    edges = np.quantile(np.log2(sig_nat[idx]), np.linspace(0, 1, 6))
+    allz = np.concatenate([np.log2(sig[c][idx]) for c in CONDS])
+    edges = np.unique(np.concatenate([edges, [allz.max() + 1e-9]]))
+    t0 = "fix"
+    bins = []
+    for small in (True, False):
+        for src in ("natural", "simulat"):
+            if src == "natural":
+                z, hit, sc_, nodes = np.log2(sig_nat[idx]), nat_score >= thr_nod[t0][idx], scan_idx, idx
+            else:
+                low = sim_cond != "original"
+                z = np.log2(np.concatenate([sig[c][idx] for c in CONDS]))[low]
+                hit = (sim_score >= thr_nod[t0][sim_rows])[low]
+                sc_, nodes = uids[sim_rows][low], sim_rows[low]
+            dm = (diam[nodes] < 6) if small else (diam[nodes] >= 6)
+            for b in range(len(edges) - 1):
+                g = dm & (z >= edges[b]) & (z < edges[b + 1])
+                if g.sum() < 15:
+                    continue
+                bs = [float((hit[g] * w).sum() / max(w.sum(), 1)) for w in cluster_boot_index(sc_[g], 500, seed=4)]
+                bins.append({"noduli": "<6 mm" if small else ">=6 mm", "sursa": src, "zgomot_hu": float(2 ** np.median(z[g])),
+                             "n": int(g.sum()), "sens": float(hit[g].mean()), "IC95": [pct(bs, 2.5), pct(bs, 97.5)]})
+    R["sensibilitate_pe_intervale_zgomot_prag_fix"] = bins
+    R["interpretare"] = ("asociere observationala; diferenta simulat-natural cu IC care contine 1 (raport OR) nu "
+                         "dovedeste echivalenta, arata doar ca datele nu le deosebesc")
+    json.dump(R, open(os.path.join(PAS5, "doza_naturala_v2.json"), "w"), indent=1)
+
+    print(f"\n{R['n_noduli']} nodules on {R['n_scanari']} scans | simulated noise: {sursa}")
+    for oname, res in R["modele"].items():
+        print(f"[{oname}]")
+        for k, v in res.items():
+            key = [x for x in v if x != "IC95" and not x.startswith("IC95")][0]
+            ci = v.get("IC95", v.get("IC95_bootstrap_comun"))
+            print(f"  {k:42s} {key} {v[key]:.3f} [{ci[0]:.3f}; {ci[1]:.3f}]")
+
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        fig, ax = plt.subplots(figsize=(6.2, 4.6))
+        for nod, mk in (("<6 mm", "o"), (">=6 mm", "s")):
+            for src, col in (("natural", "#52514e"), ("simulat", "#2a78d6")):
+                b = [x for x in bins if x["noduli"] == nod and x["sursa"] == src]
+                if b:
+                    ax.errorbar([x["zgomot_hu"] for x in b], [x["sens"] for x in b],
+                                yerr=[[x["sens"] - x["IC95"][0] for x in b], [x["IC95"][1] - x["sens"] for x in b]],
+                                marker=mk, color=col, ls="-" if src == "simulat" else ":", capsize=3,
+                                label=f"{src}, nodules {nod}")
+        ax.set(xscale="log", xlabel="measured noise (HU)", ylabel="sensitivity at threshold 0.4263",
+               title="Natural vs simulated noise (CI over scans)")
+        ax.legend(frameon=False, fontsize=8)
+        ax.spines[["top", "right"]].set_visible(False)
+        fig.tight_layout()
+        fig.savefig(os.path.join(PAS5, "doza_naturala_v2.png"), dpi=150)
+    except Exception as e:  # noqa: BLE001
+        print(f"(figure skipped: {e})")
+    print(f"\nScris: {PAS5}/doza_naturala_v2.json, doza_naturala_v2.png")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,209 @@
+{
+ "mayo": {
+  "sigma_tissue": 211.1677703857422,
+  "sigma_lung": 138.83367919921875,
+  "bias_tissue": -1.677351713180542,
+  "bias_lung": 31.31062889099121,
+  "nps_rois": 0,
+  "f_peak": NaN,
+  "f_med": NaN,
+  "f_mean": NaN,
+  "anisotropy": NaN,
+  "radial_sigma": [
+   195.40146994426684,
+   187.05246372661847,
+   188.9009990525033,
+   219.85243242005677,
+   234.95415544208876
+  ],
+  "edge_to_centre": 1.2024175432718254,
+  "z_corr_adjacent": 0.48369024395714905
+ },
+ "tags": {
+  "kernel": "B50f",
+  "slice_thickness_mm": "1.5",
+  "kvp": "120",
+  "exposure_mAs": "63",
+  "tube_current_mA": "172",
+  "model": "SOMATOM Definition AS+"
+ },
+ "alignment": 0.003737373993758877,
+ "block_start_slice": 154,
+ "n_slices_total": 357,
+ "filter_chosen": {
+  "chosen": [
+   "scan",
+   1.0
+  ],
+  "n_rois": 170,
+  "source": "adjacent-slice difference",
+  "scan_f_mean": 0.4484749004686735,
+  "scan_f_med": 0.47075115315785043,
+  "ramp_f_mean": 0.46321160075794454,
+  "ramp_f_med": 0.480073863199637,
+  "gain_freq_per_mm": [
+   0.0125,
+   0.0375,
+   0.0625,
+   0.0875,
+   0.1125,
+   0.1375,
+   0.1625,
+   0.1875,
+   0.2125,
+   0.2375,
+   0.2625,
+   0.2875,
+   0.3125,
+   0.3375,
+   0.3625,
+   0.3875,
+   0.4125,
+   0.4375,
+   0.4625,
+   0.4875,
+   0.5125,
+   0.5375,
+   0.5625,
+   0.5875,
+   0.6125,
+   0.6375,
+   0.6625
+  ],
+  "gain": [
+   1.2389,
+   1.2389,
+   1.2389,
+   1.2389,
+   1.2389,
+   1.1189,
+   1.0112,
+   0.9764,
+   0.9706,
+   0.9301,
+   0.9419,
+   0.9384,
+   0.956,
+   0.9508,
+   0.954,
+   0.9691,
+   1.0195,
+   1.0242,
+   1.026,
+   0.9881,
+   0.9823,
+   0.9634,
+   0.9317,
+   0.9032,
+   0.8702,
+   0.8621,
+   0.8448
+  ]
+ },
+ "I0_median": 25539.578802098793,
+ "ours": {
+  "metrics": {
+   "sigma_tissue": 195.420654296875,
+   "sigma_lung": 140.3157958984375,
+   "bias_tissue": -0.06212121248245239,
+   "bias_lung": 32.19180679321289,
+   "nps_rois": 0,
+   "f_peak": NaN,
+   "f_med": NaN,
+   "f_mean": NaN,
+   "anisotropy": NaN,
+   "radial_sigma": [
+    170.0800797286614,
+    160.3934835960555,
+    162.6677897263411,
+    192.873194859336,
+    216.16164895701945
+   ],
+   "edge_to_centre": 1.2709404258386676,
+   "z_corr_adjacent": 0.48274108745494837
+  },
+  "compare": {
+   "sigma_err_pct": -7.457158855303425,
+   "profile_rms_pct": 2.751905756436474,
+   "anisotropy_err_pct": NaN,
+   "sigma_lung_err_pct": 1.0675483843455513,
+   "fmed_err_pct": NaN,
+   "fmean_err_pct": NaN,
+   "fpeak_err_pct": NaN,
+   "edge_centre_err_pct": 5.698759382733964,
+   "zcorr_diff": -0.0009491565022006765,
+   "bias_diff_tissue_hu": 1.6152305006980896,
+   "bias_diff_lung_hu": 0.8811779022216797
+  }
+ },
+ "image_domain": {
+  "metrics": {
+   "sigma_tissue": 178.40689086914062,
+   "sigma_lung": 139.02188110351562,
+   "bias_tissue": 0.03479069843888283,
+   "bias_lung": 33.003841400146484,
+   "nps_rois": 0,
+   "f_peak": NaN,
+   "f_med": NaN,
+   "f_mean": NaN,
+   "anisotropy": NaN,
+   "radial_sigma": [
+    178.43580420512788,
+    178.1285916578684,
+    178.0311335506977,
+    178.4777029378279,
+    178.68913055704246
+   ],
+   "edge_to_centre": 1.0014197058322631,
+   "z_corr_adjacent": 0.483526901608724
+  },
+  "compare": {
+   "sigma_err_pct": -15.514147569374314,
+   "profile_rms_pct": 9.101541687818628,
+   "anisotropy_err_pct": NaN,
+   "sigma_lung_err_pct": 0.13555925722230633,
+   "fmed_err_pct": NaN,
+   "fmean_err_pct": NaN,
+   "fpeak_err_pct": NaN,
+   "edge_centre_err_pct": -16.71614312052029,
+   "zcorr_diff": -0.00016334234842502182,
+   "bias_diff_tissue_hu": 1.7121424116194248,
+   "bias_diff_lung_hu": 1.6932125091552734
+  }
+ },
+ "white": {
+  "metrics": {
+   "sigma_tissue": 177.46664428710938,
+   "sigma_lung": 138.25457763671875,
+   "bias_tissue": 0.03324580565094948,
+   "bias_lung": 32.689666748046875,
+   "nps_rois": 0,
+   "f_peak": NaN,
+   "f_med": NaN,
+   "f_mean": NaN,
+   "anisotropy": NaN,
+   "radial_sigma": [
+    177.06763472081792,
+    177.6165356839627,
+    177.55770523452662,
+    177.65563388562177,
+    177.63475756831537
+   ],
+   "edge_to_centre": 1.0032028600166916,
+   "z_corr_adjacent": 0.4833015275218482
+  },
+  "compare": {
+   "sigma_err_pct": -15.959408027593724,
+   "profile_rms_pct": 9.178100674110732,
+   "anisotropy_err_pct": NaN,
+   "sigma_lung_err_pct": -0.41711893384963616,
+   "fmed_err_pct": NaN,
+   "fmean_err_pct": NaN,
+   "fpeak_err_pct": NaN,
+   "edge_centre_err_pct": -16.56784570134122,
+   "zcorr_diff": -0.0003887164353008621,
+   "bias_diff_tissue_hu": 1.7105975188314915,
+   "bias_diff_lung_hu": 1.379037857055664
+  }
+ }
+}

@@ -1,0 +1,12 @@
+{
+  "title": "RegionalNoise-LDCT: regional noise magnitude in low-dose CT robustness assessment of lung nodule detection",
+  "upload_type": "software",
+  "description": "Code, configurations, automated tests and result summaries for the article 'Beyond Global Noise Matching: Regional Noise Magnitude in Low-Dose CT Robustness Assessment of Lung Nodule Detection'. Contains a projection-domain low-dose CT noise simulator, image-domain noise models (M1-M4) and PIDA, their validation against the Mayo low-dose reference, and their effect on a 3-D RetinaNet lung nodule detector on LUNA16. No CT images are included.",
+  "creators": [
+    {"name": "Olaru, Andreea-Denisa", "affiliation": "Military Technical Academy \"Ferdinand I\", Faculty of Information Systems and Cyber Security, Bucharest, Romania"},
+    {"name": "Spînu, Stelian", "affiliation": "Military Technical Academy \"Ferdinand I\", Faculty of Information Systems and Cyber Security, Bucharest, Romania"}
+  ],
+  "license": "MIT",
+  "keywords": ["low-dose CT", "noise simulation", "lung nodule detection", "robustness", "LUNA16"],
+  "version": "1.0.0"
+}

@@ -1,0 +1,670 @@
+{
+ "n_noduli": 1186,
+ "nota": "o singura realizare de zgomot pe doza; fara E1 nu se separa fluctuatia normala",
+ "delta_scor": {
+  "doza_50": {
+   "toate": {
+    "n": 1186,
+    "mediana": 0.0,
+    "IC95": [
+     0.0,
+     0.0
+    ],
+    "fractie_scade": 0.32293423271500843,
+    "fractie_scade_peste_0.1": 0.01517706576728499
+   },
+   "3-<4 mm": {
+    "n": 49,
+    "mediana": 0.0,
+    "IC95": [
+     -0.0014650000000000496,
+     0.0009759999999999769
+    ],
+    "fractie_scade": 0.42857142857142855,
+    "fractie_scade_peste_0.1": 0.061224489795918366
+   },
+   "4-<6 mm": {
+    "n": 453,
+    "mediana": 0.0,
+    "IC95": [
+     0.0,
+     0.0
+    ],
+    "fractie_scade": 0.4216335540838852,
+    "fractie_scade_peste_0.1": 0.019867549668874173
+   },
+   "6-<8 mm": {
+    "n": 276,
+    "mediana": 0.0,
+    "IC95": [
+     0.0,
+     0.0
+    ],
+    "fractie_scade": 0.25,
+    "fractie_scade_peste_0.1": 0.0
+   },
+   "8-<15 mm": {
+    "n": 281,
+    "mediana": 0.0,
+    "IC95": [
+     0.0,
+     0.0
+    ],
+    "fractie_scade": 0.2491103202846975,
+    "fractie_scade_peste_0.1": 0.021352313167259787
+   },
+   ">=15 mm": {
+    "n": 127,
+    "mediana": 0.0,
+    "IC95": [
+     0.0,
+     0.0
+    ],
+    "fractie_scade": 0.25196850393700787,
+    "fractie_scade_peste_0.1": 0.0
+   }
+  },
+  "doza_25": {
+   "toate": {
+    "n": 1186,
+    "mediana": 0.0,
+    "IC95": [
+     0.0,
+     0.0
+    ],
+    "fractie_scade": 0.40640809443507586,
+    "fractie_scade_peste_0.1": 0.0387858347386172
+   },
+   "3-<4 mm": {
+    "n": 49,
+    "mediana": -0.0009759999999999769,
+    "IC95": [
+     -0.005371512500000029,
+     0.0
+    ],
+    "fractie_scade": 0.5306122448979592,
+    "fractie_scade_peste_0.1": 0.16326530612244897
+   },
+   "4-<6 mm": {
+    "n": 453,
+    "mediana": -0.00048799999999993293,
+    "IC95": [
+     -0.00048800000000004395,
+     0.0
+    ],
+    "fractie_scade": 0.5077262693156733,
+    "fractie_scade_peste_0.1": 0.04856512141280353
+   },
+   "6-<8 mm": {
+    "n": 276,
+    "mediana": 0.0,
+    "IC95": [
+     0.0,
+     0.0
+    ],
+    "fractie_scade": 0.35507246376811596,
+    "fractie_scade_peste_0.1": 0.021739130434782608
+   },
+   "8-<15 mm": {
+    "n": 281,
+    "mediana": 0.0,
+    "IC95": [
+     0.0,
+     0.0
+    ],
+    "fractie_scade": 0.2846975088967972,
+    "fractie_scade_peste_0.1": 0.021352313167259787
+   },
+   ">=15 mm": {
+    "n": 127,
+    "mediana": 0.0,
+    "IC95": [
+     0.0,
+     0.0
+    ],
+    "fractie_scade": 0.3779527559055118,
+    "fractie_scade_peste_0.1": 0.031496062992125984
+   }
+  },
+  "doza_10": {
+   "toate": {
+    "n": 1186,
+    "mediana": -0.00048799999999993293,
+    "IC95": [
+     -0.00048800000000004395,
+     0.0
+    ],
+    "fractie_scade": 0.5075885328836425,
+    "fractie_scade_peste_0.1": 0.09190556492411467
+   },
+   "3-<4 mm": {
+    "n": 49,
+    "mediana": -0.007812999999999959,
+    "IC95": [
+     -0.0333561,
+     -0.0024410000000000265
+    ],
+    "fractie_scade": 0.7346938775510204,
+    "fractie_scade_peste_0.1": 0.2653061224489796
+   },
+   "4-<6 mm": {
+    "n": 453,
+    "mediana": -0.0009770000000000056,
+    "IC95": [
+     -0.0019529999999999825,
+     -0.0004889999999999617
+    ],
+    "fractie_scade": 0.5938189845474614,
+    "fractie_scade_peste_0.1": 0.1390728476821192
+   },
+   "6-<8 mm": {
+    "n": 276,
+    "mediana": 0.0,
+    "IC95": [
+     -0.00048800000000004395,
+     0.0
+    ],
+    "fractie_scade": 0.4601449275362319,
+    "fractie_scade_peste_0.1": 0.04710144927536232
+   },
+   "8-<15 mm": {
+    "n": 281,
+    "mediana": 0.0,
+    "IC95": [
+     0.0,
+     0.0
+    ],
+    "fractie_scade": 0.4092526690391459,
+    "fractie_scade_peste_0.1": 0.0498220640569395
+   },
+   ">=15 mm": {
+    "n": 127,
+    "mediana": 0.0,
+    "IC95": [
+     -0.00048800000000004395,
+     0.0
+    ],
+    "fractie_scade": 0.4330708661417323,
+    "fractie_scade_peste_0.1": 0.047244094488188976
+   }
+  }
+ },
+ "pierdere_vs_marja": {
+  "fix": {
+   "doza_50": {
+    "tabel": [
+     {
+      "prag": "fix",
+      "conditie": "doza_50",
+      "marja_logit": "0-0,5",
+      "n_detectati": 13,
+      "pierduti": 4,
+      "p_pierdut": 0.3076923076923077,
+      "wilson_lo": 0.12680497161618087,
+      "wilson_hi": 0.5763111218666236
+     },
+     {
+      "prag": "fix",
+      "conditie": "doza_50",
+      "marja_logit": "0,5-1",
+      "n_detectati": 11,
+      "pierduti": 3,
+      "p_pierdut": 0.2727272727272727,
+      "wilson_lo": 0.09745880573921467,
+      "wilson_hi": 0.5656502930102463
+     },
+     {
+      "prag": "fix",
+      "conditie": "doza_50",
+      "marja_logit": "1-2",
+      "n_detectati": 31,
+      "pierduti": 0,
+      "p_pierdut": 0.0,
+      "wilson_lo": -1.3877787807814457e-17,
+      "wilson_hi": 0.11025900073475385
+     },
+     {
+      "prag": "fix",
+      "conditie": "doza_50",
+      "marja_logit": "2-3",
+      "n_detectati": 68,
+      "pierduti": 0,
+      "p_pierdut": 0.0,
+      "wilson_lo": 0.0,
+      "wilson_hi": 0.05347319658804926
+     },
+     {
+      "prag": "fix",
+      "conditie": "doza_50",
+      "marja_logit": ">=3",
+      "n_detectati": 998,
+      "pierduti": 0,
+      "p_pierdut": 0.0,
+      "wilson_lo": 0.0,
+      "wilson_hi": 0.0038345383142404945
+     }
+    ],
+    "model_logistic_robust": {
+     "marja_logit": {
+      "OR": 0.025859229315786745,
+      "IC95": [
+       0.003989166879470954,
+       0.16762892127870269
+      ]
+     },
+     "log2_diametru": {
+      "OR": 2.6684723415807516,
+      "IC95": [
+       0.6067752766071113,
+       11.735390205082734
+      ]
+     },
+     "juxtapleural": {
+      "OR": 3.7371010908324442,
+      "IC95": [
+       0.5107182019541742,
+       27.345656586475418
+      ]
+     }
+    },
+    "pierduti_total": 7,
+    "pierduti_cu_marja_sub_1": 7,
+    "pierduti_cu_scor_initial_peste_0.9": 0,
+    "scor_initial_median_pierduti": 0.537598,
+    "scor_initial_median_pastrati": 0.995605
+   },
+   "doza_25": {
+    "tabel": [
+     {
+      "prag": "fix",
+      "conditie": "doza_25",
+      "marja_logit": "0-0,5",
+      "n_detectati": 13,
+      "pierduti": 5,
+      "p_pierdut": 0.38461538461538464,
+      "wilson_lo": 0.17709446581236818,
+      "wilson_hi": 0.6447751902773146
+     },
+     {
+      "prag": "fix",
+      "conditie": "doza_25",
+      "marja_logit": "0,5-1",
+      "n_detectati": 11,
+      "pierduti": 4,
+      "p_pierdut": 0.36363636363636365,
+      "wilson_lo": 0.15166223614131383,
+      "wilson_hi": 0.6462032231083628
+     },
+     {
+      "prag": "fix",
+      "conditie": "doza_25",
+      "marja_logit": "1-2",
+      "n_detectati": 31,
+      "pierduti": 2,
+      "p_pierdut": 0.06451612903225806,
+      "wilson_lo": 0.017874407775063147,
+      "wilson_hi": 0.20718988318746434
+     },
+     {
+      "prag": "fix",
+      "conditie": "doza_25",
+      "marja_logit": "2-3",
+      "n_detectati": 68,
+      "pierduti": 3,
+      "p_pierdut": 0.04411764705882353,
+      "wilson_lo": 0.0151163456535321,
+      "wilson_hi": 0.12187392182380694
+     },
+     {
+      "prag": "fix",
+      "conditie": "doza_25",
+      "marja_logit": ">=3",
+      "n_detectati": 998,
+      "pierduti": 1,
+      "p_pierdut": 0.001002004008016032,
+      "wilson_lo": 0.00017689566411348105,
+      "wilson_hi": 0.005653966220639558
+     }
+    ],
+    "model_logistic_robust": {
+     "marja_logit": {
+      "OR": 0.24645709101054167,
+      "IC95": [
+       0.14373888538386398,
+       0.4225794401227294
+      ]
+     },
+     "log2_diametru": {
+      "OR": 0.9733078915038802,
+      "IC95": [
+       0.32078255308164627,
+       2.9531788514153168
+      ]
+     },
+     "juxtapleural": {
+      "OR": 2.2033702243802815,
+      "IC95": [
+       0.7550009417367881,
+       6.430244092832045
+      ]
+     }
+    },
+    "pierduti_total": 15,
+    "pierduti_cu_marja_sub_1": 9,
+    "pierduti_cu_scor_initial_peste_0.9": 1,
+    "scor_initial_median_pierduti": 0.614258,
+    "scor_initial_median_pastrati": 0.9958495
+   },
+   "doza_10": {
+    "tabel": [
+     {
+      "prag": "fix",
+      "conditie": "doza_10",
+      "marja_logit": "0-0,5",
+      "n_detectati": 13,
+      "pierduti": 9,
+      "p_pierdut": 0.6923076923076923,
+      "wilson_lo": 0.4236888781333764,
+      "wilson_hi": 0.8731950283838191
+     },
+     {
+      "prag": "fix",
+      "conditie": "doza_10",
+      "marja_logit": "0,5-1",
+      "n_detectati": 11,
+      "pierduti": 8,
+      "p_pierdut": 0.7272727272727273,
+      "wilson_lo": 0.4343497069897537,
+      "wilson_hi": 0.9025411942607853
+     },
+     {
+      "prag": "fix",
+      "conditie": "doza_10",
+      "marja_logit": "1-2",
+      "n_detectati": 31,
+      "pierduti": 4,
+      "p_pierdut": 0.12903225806451613,
+      "wilson_lo": 0.05134201164644764,
+      "wilson_hi": 0.28852756954385356
+     },
+     {
+      "prag": "fix",
+      "conditie": "doza_10",
+      "marja_logit": "2-3",
+      "n_detectati": 68,
+      "pierduti": 7,
+      "p_pierdut": 0.10294117647058823,
+      "wilson_lo": 0.05076512677817478,
+      "wilson_hi": 0.19758123521821724
+     },
+     {
+      "prag": "fix",
+      "conditie": "doza_10",
+      "marja_logit": ">=3",
+      "n_detectati": 998,
+      "pierduti": 16,
+      "p_pierdut": 0.01603206412825651,
+      "wilson_lo": 0.00989198667242457,
+      "wilson_hi": 0.025883728770016625
+     }
+    ],
+    "model_logistic_robust": {
+     "marja_logit": {
+      "OR": 0.3924591814450495,
+      "IC95": [
+       0.3143696929123799,
+       0.4899461130416519
+      ]
+     },
+     "log2_diametru": {
+      "OR": 1.0641737606548398,
+      "IC95": [
+       0.5516986107221352,
+       2.0526892235308427
+      ]
+     },
+     "juxtapleural": {
+      "OR": 1.7489040700422827,
+      "IC95": [
+       0.8056722927674346,
+       3.7964138442742454
+      ]
+     }
+    },
+    "pierduti_total": 44,
+    "pierduti_cu_marja_sub_1": 17,
+    "pierduti_cu_scor_initial_peste_0.9": 16,
+    "scor_initial_median_pierduti": 0.8720705,
+    "scor_initial_median_pastrati": 0.996094
+   }
+  },
+  "per_fold": {
+   "doza_50": {
+    "tabel": [
+     {
+      "prag": "per_fold",
+      "conditie": "doza_50",
+      "marja_logit": "0-0,5",
+      "n_detectati": 9,
+      "pierduti": 2,
+      "p_pierdut": 0.2222222222222222,
+      "wilson_lo": 0.06322376231222723,
+      "wilson_hi": 0.5474166563271946
+     },
+     {
+      "prag": "per_fold",
+      "conditie": "doza_50",
+      "marja_logit": "0,5-1",
+      "n_detectati": 17,
+      "pierduti": 1,
+      "p_pierdut": 0.058823529411764705,
+      "wilson_lo": 0.01046013064516424,
+      "wilson_hi": 0.269825452035628
+     },
+     {
+      "prag": "per_fold",
+      "conditie": "doza_50",
+      "marja_logit": "1-2",
+      "n_detectati": 34,
+      "pierduti": 1,
+      "p_pierdut": 0.029411764705882353,
+      "wilson_lo": 0.00521077192559663,
+      "wilson_hi": 0.1491590221634482
+     },
+     {
+      "prag": "per_fold",
+      "conditie": "doza_50",
+      "marja_logit": "2-3",
+      "n_detectati": 63,
+      "pierduti": 0,
+      "p_pierdut": 0.0,
+      "wilson_lo": -3.469446951953614e-18,
+      "wilson_hi": 0.057473190348525466
+     },
+     {
+      "prag": "per_fold",
+      "conditie": "doza_50",
+      "marja_logit": ">=3",
+      "n_detectati": 998,
+      "pierduti": 0,
+      "p_pierdut": 0.0,
+      "wilson_lo": 0.0,
+      "wilson_hi": 0.0038345383142404945
+     }
+    ],
+    "model_logistic_robust": {
+     "nota": "prea putini pierduti (4) pentru model"
+    },
+    "pierduti_total": 4,
+    "pierduti_cu_marja_sub_1": 3,
+    "pierduti_cu_scor_initial_peste_0.9": 0,
+    "scor_initial_median_pierduti": 0.571045,
+    "scor_initial_median_pastrati": 0.995605
+   },
+   "doza_25": {
+    "tabel": [
+     {
+      "prag": "per_fold",
+      "conditie": "doza_25",
+      "marja_logit": "0-0,5",
+      "n_detectati": 9,
+      "pierduti": 7,
+      "p_pierdut": 0.7777777777777778,
+      "wilson_lo": 0.4525833436728054,
+      "wilson_hi": 0.9367762376877727
+     },
+     {
+      "prag": "per_fold",
+      "conditie": "doza_25",
+      "marja_logit": "0,5-1",
+      "n_detectati": 17,
+      "pierduti": 1,
+      "p_pierdut": 0.058823529411764705,
+      "wilson_lo": 0.01046013064516424,
+      "wilson_hi": 0.269825452035628
+     },
+     {
+      "prag": "per_fold",
+      "conditie": "doza_25",
+      "marja_logit": "1-2",
+      "n_detectati": 34,
+      "pierduti": 3,
+      "p_pierdut": 0.08823529411764706,
+      "wilson_lo": 0.030465390304310128,
+      "wilson_hi": 0.22960817952360413
+     },
+     {
+      "prag": "per_fold",
+      "conditie": "doza_25",
+      "marja_logit": "2-3",
+      "n_detectati": 63,
+      "pierduti": 5,
+      "p_pierdut": 0.07936507936507936,
+      "wilson_lo": 0.03437534033651937,
+      "wilson_hi": 0.17270528011541472
+     },
+     {
+      "prag": "per_fold",
+      "conditie": "doza_25",
+      "marja_logit": ">=3",
+      "n_detectati": 998,
+      "pierduti": 1,
+      "p_pierdut": 0.001002004008016032,
+      "wilson_lo": 0.00017689566411348105,
+      "wilson_hi": 0.005653966220639558
+     }
+    ],
+    "model_logistic_robust": {
+     "marja_logit": {
+      "OR": 0.2905487919869101,
+      "IC95": [
+       0.19193313722609226,
+       0.43983338023391877
+      ]
+     },
+     "log2_diametru": {
+      "OR": 0.7515860446940318,
+      "IC95": [
+       0.21967515609432178,
+       2.571440451537799
+      ]
+     },
+     "juxtapleural": {
+      "OR": 1.2734148552443008,
+      "IC95": [
+       0.39462119613976426,
+       4.109220207681245
+      ]
+     }
+    },
+    "pierduti_total": 17,
+    "pierduti_cu_marja_sub_1": 8,
+    "pierduti_cu_scor_initial_peste_0.9": 3,
+    "scor_initial_median_pierduti": 0.731934,
+    "scor_initial_median_pastrati": 0.996094
+   },
+   "doza_10": {
+    "tabel": [
+     {
+      "prag": "per_fold",
+      "conditie": "doza_10",
+      "marja_logit": "0-0,5",
+      "n_detectati": 9,
+      "pierduti": 6,
+      "p_pierdut": 0.6666666666666666,
+      "wilson_lo": 0.35419734749908977,
+      "wilson_hi": 0.879418401317257
+     },
+     {
+      "prag": "per_fold",
+      "conditie": "doza_10",
+      "marja_logit": "0,5-1",
+      "n_detectati": 17,
+      "pierduti": 5,
+      "p_pierdut": 0.29411764705882354,
+      "wilson_lo": 0.13279793865556402,
+      "wilson_hi": 0.5313353332621391
+     },
+     {
+      "prag": "per_fold",
+      "conditie": "doza_10",
+      "marja_logit": "1-2",
+      "n_detectati": 34,
+      "pierduti": 6,
+      "p_pierdut": 0.17647058823529413,
+      "wilson_lo": 0.08348855603569685,
+      "wilson_hi": 0.33514067740052156
+     },
+     {
+      "prag": "per_fold",
+      "conditie": "doza_10",
+      "marja_logit": "2-3",
+      "n_detectati": 63,
+      "pierduti": 5,
+      "p_pierdut": 0.07936507936507936,
+      "wilson_lo": 0.03437534033651937,
+      "wilson_hi": 0.17270528011541472
+     },
+     {
+      "prag": "per_fold",
+      "conditie": "doza_10",
+      "marja_logit": ">=3",
+      "n_detectati": 998,
+      "pierduti": 15,
+      "p_pierdut": 0.01503006012024048,
+      "wilson_lo": 0.009129196327214591,
+      "wilson_hi": 0.02465019554471407
+     }
+    ],
+    "model_logistic_robust": {
+     "marja_logit": {
+      "OR": 0.4686867531019582,
+      "IC95": [
+       0.3788008121075482,
+       0.5799017993416776
+      ]
+     },
+     "log2_diametru": {
+      "OR": 0.9379683807981604,
+      "IC95": [
+       0.47052059435873017,
+       1.869811213207737
+      ]
+     },
+     "juxtapleural": {
+      "OR": 2.15874176809627,
+      "IC95": [
+       0.9810851826281479,
+       4.750011623699869
+      ]
+     }
+    },
+    "pierduti_total": 37,
+    "pierduti_cu_marja_sub_1": 11,
+    "pierduti_cu_scor_initial_peste_0.9": 17,
+    "scor_initial_median_pierduti": 0.887207,
+    "scor_initial_median_pastrati": 0.996094
+   }
+  }
+ }
+}

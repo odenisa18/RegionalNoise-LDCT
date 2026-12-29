@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.log
+# local outputs of the tests and figure scripts
+phantom_test_results/
+figs/
+# never commit CT data
+*.mhd
+*.raw
+*.nii
+*.nii.gz
+*.dcm

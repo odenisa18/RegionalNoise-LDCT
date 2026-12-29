@@ -1,0 +1,177 @@
+{
+ "geometry": {
+  "n_views": 1152,
+  "n_det": 736,
+  "sid_mm": 595.0,
+  "fov_mm": 500.0
+ },
+ "filter": {
+  "name": "scan",
+  "cutoff": 1.0,
+  "candidates": [
+   [
+    "ramp_boost",
+    4.0
+   ],
+   [
+    "ramp_boost",
+    2.0
+   ],
+   [
+    "ramp_boost",
+    1.0
+   ],
+   [
+    "ramp_boost",
+    0.5
+   ],
+   [
+    "ramp",
+    1.0
+   ],
+   [
+    "shepp",
+    1.0
+   ],
+   [
+    "hamming",
+    1.0
+   ],
+   [
+    "hann",
+    1.0
+   ],
+   [
+    "hann",
+    0.8
+   ],
+   [
+    "cosine",
+    1.0
+   ],
+   [
+    "hann",
+    0.65
+   ],
+   [
+    "hann",
+    0.5
+   ]
+  ]
+ },
+ "bowtie_strength": 6.0,
+ "electronic_noise_var": 4.14,
+ "tcm_strength": 0.0,
+ "tcm_limits": [
+  0.25,
+  4.0
+ ],
+ "noise_domain": "log",
+ "counts_floor": 1.0,
+ "mu_water_per_mm": 0.0192,
+ "I0_ref": 100000.0,
+ "calibration": {
+  "mode": "per_slice",
+  "hu_min": -150.0,
+  "hu_max": 150.0,
+  "erode_px": 4,
+  "blur_sigma_px": 1.5,
+  "min_pixels": 400,
+  "smooth_slices": 9,
+  "sigma_correction": 1.0,
+  "mask_smooth_px": 2.0
+ },
+ "nps": {
+  "roi_px": 64,
+  "roi_px_patient": 32,
+  "step_frac": 0.5,
+  "bin_width_per_mm": 0.025,
+  "filter_selection_slices": 12,
+  "freq_correction": 1.038,
+  "use_slice_difference": true,
+  "texture_f_lo_per_mm": 0.1,
+  "texture_smooth_bins": 3
+ },
+ "z_noise_sigma_slices": 0.624,
+ "air_threshold_hu": -1500.0,
+ "output_floor_hu": -1024.0,
+ "slice_batch": 8,
+ "view_chunk_fwd": 48,
+ "view_chunk_bp": 32,
+ "_calibration_info": {
+  "version": "2.0.0",
+  "patients": [
+   "C002",
+   "C027",
+   "C077",
+   "C111",
+   "C130",
+   "C166",
+   "C202",
+   "C227",
+   "C249",
+   "C267"
+  ],
+  "dose": 0.1,
+  "slices_per_patient": 48,
+  "chosen_row": {
+   "stage": "B-chosen",
+   "filter": "scan",
+   "bowtie": 6.0,
+   "tcm": 0.0,
+   "electronic_noise_var": 4.14,
+   "noise_domain": "log",
+   "sigma_err_pct": -1.2171429938978517,
+   "profile_rms_pct": 5.092984411551123,
+   "anisotropy_err_pct": -4.26399039210969,
+   "sigma_lung_err_pct": -2.632799327946195,
+   "fmed_err_pct": -2.4858871461107657,
+   "fmean_err_pct": -2.7137145463618118,
+   "fpeak_err_pct": -10.256410256410264,
+   "edge_centre_err_pct": 8.758634169968737,
+   "zcorr_diff": -0.4840876805723716,
+   "bias_diff_tissue_hu": 1.4692690968513489,
+   "bias_diff_lung_hu": -1.4891777038574219,
+   "sigma_err_iqr": 16.035927644818052,
+   "score": 0.9766835923261588
+  },
+  "stage_a_best": {
+   "stage": "A",
+   "filter": "scan",
+   "bowtie": 6.0,
+   "tcm": 0.0,
+   "electronic_noise_var": 0.0,
+   "noise_domain": "log",
+   "sigma_err_pct": -10.005967145663108,
+   "profile_rms_pct": 2.9994793506587936,
+   "anisotropy_err_pct": 1.7187205250614568,
+   "sigma_lung_err_pct": -6.708426919940824,
+   "fmed_err_pct": -2.5276526334563956,
+   "fmean_err_pct": -2.7184873680748955,
+   "fpeak_err_pct": -2.8571428571428523,
+   "edge_centre_err_pct": 5.945328798965177,
+   "zcorr_diff": -0.4835459534013484,
+   "bias_diff_tissue_hu": 1.4359163483604789,
+   "bias_diff_lung_hu": -3.0118980407714844,
+   "sigma_err_iqr": 14.025434458649237,
+   "score": 1.5210479878782832
+  },
+  "electronic_noise_note": "zero crossing of the median noise-level error, interpolated",
+  "noise_excess_over_quantum_only_pct": 9.766007670742717,
+  "moen2021_reference_excess_pct": "16.1 +- 8.9 (Siemens chest)",
+  "mayo_median_z_corr": 0.48350111009318797,
+  "freq_correction_ratios": [
+   1.037250382347931,
+   1.058916206771078,
+   1.0451295061840018,
+   1.057304254617191,
+   1.0192527550305113,
+   1.0189738574546707,
+   1.0467486077100263,
+   1.0387174928503091,
+   1.0280572902382465,
+   1.0148563347913826
+  ],
+  "rule": "A: filter=scan (texture copied from each scan), bowtie x angular TCM minimise |f_med err|/5 + |f_mean err|/5 + profile-shape RMS/10 + |anisotropy err|/10 with electronic noise 0; B: I0 from the full-dose noise (sigma_correction 1), electronic noise variance = zero crossing of the median noise-level error at 10 % (fallback: global factor if quantum noise alone is enough); C: log vs counts domain by noise level + brightness, log kept unless counts is >10 % better; z sigma reproduces the median adjacent-slice correlation of the Mayo noise"
+ }
+}

@@ -1,0 +1,491 @@
+{
+ "praguri": {
+  "fix": 0.4263,
+  "intern_comun": 0.43115234375
+ },
+ "n_noduli": 1186,
+ "perechi": {
+  "original -> doza_50": {
+   "fix": {
+    "sens_A": 0.945193929173693,
+    "sens_B": 0.9409780775716695,
+    "fp_scan_A": 1.0,
+    "fp_scan_B": 0.9898648648648649,
+    "pastrati": 1114,
+    "pierduti": 7,
+    "recuperati": 2,
+    "ratati_ambele": 63
+   },
+   "intern_comun": {
+    "sens_A": 0.945193929173693,
+    "sens_B": 0.9401349072512648,
+    "fp_scan_A": 0.990990990990991,
+    "fp_scan_B": 0.9774774774774775,
+    "pastrati": 1113,
+    "pierduti": 8,
+    "recuperati": 2,
+    "ratati_ambele": 63
+   }
+  },
+  "original -> doza_25": {
+   "fix": {
+    "sens_A": 0.945193929173693,
+    "sens_B": 0.9359190556492412,
+    "fp_scan_A": 1.0,
+    "fp_scan_B": 0.9650900900900901,
+    "pastrati": 1106,
+    "pierduti": 15,
+    "recuperati": 4,
+    "ratati_ambele": 61
+   },
+   "intern_comun": {
+    "sens_A": 0.945193929173693,
+    "sens_B": 0.9359190556492412,
+    "fp_scan_A": 0.990990990990991,
+    "fp_scan_B": 0.9527027027027027,
+    "pastrati": 1106,
+    "pierduti": 15,
+    "recuperati": 4,
+    "ratati_ambele": 61
+   }
+  },
+  "original -> doza_10": {
+   "fix": {
+    "sens_A": 0.945193929173693,
+    "sens_B": 0.9114671163575042,
+    "fp_scan_A": 1.0,
+    "fp_scan_B": 1.09009009009009,
+    "pastrati": 1077,
+    "pierduti": 44,
+    "recuperati": 4,
+    "ratati_ambele": 61
+   },
+   "intern_comun": {
+    "sens_A": 0.945193929173693,
+    "sens_B": 0.9114671163575042,
+    "fp_scan_A": 0.990990990990991,
+    "fp_scan_B": 1.0765765765765767,
+    "pastrati": 1077,
+    "pierduti": 44,
+    "recuperati": 4,
+    "ratati_ambele": 61
+   }
+  },
+  "original -> E1_sino_d10_s2": {
+   "fix": {
+    "sens_A": 0.945193929173693,
+    "sens_B": 0.9215851602023609,
+    "fp_scan_A": 1.0,
+    "fp_scan_B": 1.0045045045045045,
+    "pastrati": 1082,
+    "pierduti": 39,
+    "recuperati": 11,
+    "ratati_ambele": 54
+   },
+   "intern_comun": {
+    "sens_A": 0.945193929173693,
+    "sens_B": 0.9215851602023609,
+    "fp_scan_A": 0.990990990990991,
+    "fp_scan_B": 0.9988738738738738,
+    "pastrati": 1082,
+    "pierduti": 39,
+    "recuperati": 11,
+    "ratati_ambele": 54
+   }
+  },
+  "doza_10 -> E1_sino_d10_s2": {
+   "fix": {
+    "sens_A": 0.9114671163575042,
+    "sens_B": 0.9215851602023609,
+    "fp_scan_A": 1.09009009009009,
+    "fp_scan_B": 1.0045045045045045,
+    "pastrati": 1068,
+    "pierduti": 13,
+    "recuperati": 25,
+    "ratati_ambele": 80
+   },
+   "intern_comun": {
+    "sens_A": 0.9114671163575042,
+    "sens_B": 0.9215851602023609,
+    "fp_scan_A": 1.0765765765765767,
+    "fp_scan_B": 0.9988738738738738,
+    "pastrati": 1068,
+    "pierduti": 13,
+    "recuperati": 25,
+    "ratati_ambele": 80
+   }
+  },
+  "original -> E2_nps_d10": {
+   "fix": {
+    "sens_A": 0.945193929173693,
+    "sens_B": 0.8684654300168634,
+    "fp_scan_A": 1.0,
+    "fp_scan_B": 1.3862612612612613,
+    "pastrati": 1024,
+    "pierduti": 97,
+    "recuperati": 6,
+    "ratati_ambele": 59
+   },
+   "intern_comun": {
+    "sens_A": 0.945193929173693,
+    "sens_B": 0.8684654300168634,
+    "fp_scan_A": 0.990990990990991,
+    "fp_scan_B": 1.3716216216216217,
+    "pastrati": 1024,
+    "pierduti": 97,
+    "recuperati": 6,
+    "ratati_ambele": 59
+   }
+  },
+  "original -> E2_alb_d10": {
+   "fix": {
+    "sens_A": 0.945193929173693,
+    "sens_B": 0.8819561551433389,
+    "fp_scan_A": 1.0,
+    "fp_scan_B": 1.311936936936937,
+    "pastrati": 1039,
+    "pierduti": 82,
+    "recuperati": 7,
+    "ratati_ambele": 58
+   },
+   "intern_comun": {
+    "sens_A": 0.945193929173693,
+    "sens_B": 0.8819561551433389,
+    "fp_scan_A": 0.990990990990991,
+    "fp_scan_B": 1.2995495495495495,
+    "pastrati": 1039,
+    "pierduti": 82,
+    "recuperati": 7,
+    "ratati_ambele": 58
+   }
+  },
+  "doza_10 -> E2_nps_d10": {
+   "fix": {
+    "sens_A": 0.9114671163575042,
+    "sens_B": 0.8684654300168634,
+    "fp_scan_A": 1.09009009009009,
+    "fp_scan_B": 1.3862612612612613,
+    "pastrati": 1022,
+    "pierduti": 59,
+    "recuperati": 8,
+    "ratati_ambele": 97
+   },
+   "intern_comun": {
+    "sens_A": 0.9114671163575042,
+    "sens_B": 0.8684654300168634,
+    "fp_scan_A": 1.0765765765765767,
+    "fp_scan_B": 1.3716216216216217,
+    "pastrati": 1022,
+    "pierduti": 59,
+    "recuperati": 8,
+    "ratati_ambele": 97
+   }
+  },
+  "doza_10 -> E2_alb_d10": {
+   "fix": {
+    "sens_A": 0.9114671163575042,
+    "sens_B": 0.8819561551433389,
+    "fp_scan_A": 1.09009009009009,
+    "fp_scan_B": 1.311936936936937,
+    "pastrati": 1024,
+    "pierduti": 57,
+    "recuperati": 22,
+    "ratati_ambele": 83
+   },
+   "intern_comun": {
+    "sens_A": 0.9114671163575042,
+    "sens_B": 0.8819561551433389,
+    "fp_scan_A": 1.0765765765765767,
+    "fp_scan_B": 1.2995495495495495,
+    "pastrati": 1024,
+    "pierduti": 57,
+    "recuperati": 22,
+    "ratati_ambele": 83
+   }
+  },
+  "original -> E9_sino_40mAs": {
+   "fix": {
+    "sens_A": 0.945193929173693,
+    "sens_B": 0.9409780775716695,
+    "fp_scan_A": 1.0,
+    "fp_scan_B": 0.9425675675675675,
+    "pastrati": 1115,
+    "pierduti": 6,
+    "recuperati": 1,
+    "ratati_ambele": 64
+   },
+   "intern_comun": {
+    "sens_A": 0.945193929173693,
+    "sens_B": 0.9409780775716695,
+    "fp_scan_A": 0.990990990990991,
+    "fp_scan_B": 0.9369369369369369,
+    "pastrati": 1115,
+    "pierduti": 6,
+    "recuperati": 1,
+    "ratati_ambele": 64
+   }
+  },
+  "original -> E9_sino_20mAs": {
+   "fix": {
+    "sens_A": 0.945193929173693,
+    "sens_B": 0.9376053962900506,
+    "fp_scan_A": 1.0,
+    "fp_scan_B": 0.9808558558558559,
+    "pastrati": 1109,
+    "pierduti": 12,
+    "recuperati": 3,
+    "ratati_ambele": 62
+   },
+   "intern_comun": {
+    "sens_A": 0.945193929173693,
+    "sens_B": 0.9376053962900506,
+    "fp_scan_A": 0.990990990990991,
+    "fp_scan_B": 0.9662162162162162,
+    "pastrati": 1109,
+    "pierduti": 12,
+    "recuperati": 3,
+    "ratati_ambele": 62
+   }
+  },
+  "doza_10 -> E5_sino_d10_x092": {
+   "fix": {
+    "sens_A": 0.9114671163575042,
+    "sens_B": 0.9131534569983136,
+    "fp_scan_A": 1.09009009009009,
+    "fp_scan_B": 1.0653153153153154,
+    "pastrati": 1080,
+    "pierduti": 1,
+    "recuperati": 3,
+    "ratati_ambele": 102
+   },
+   "intern_comun": {
+    "sens_A": 0.9114671163575042,
+    "sens_B": 0.9131534569983136,
+    "fp_scan_A": 1.0765765765765767,
+    "fp_scan_B": 1.0563063063063063,
+    "pastrati": 1080,
+    "pierduti": 1,
+    "recuperati": 3,
+    "ratati_ambele": 102
+   }
+  },
+  "doza_10 -> E5_sino_d10_x108": {
+   "fix": {
+    "sens_A": 0.9114671163575042,
+    "sens_B": 0.9064080944350759,
+    "fp_scan_A": 1.09009009009009,
+    "fp_scan_B": 1.115990990990991,
+    "pastrati": 1075,
+    "pierduti": 6,
+    "recuperati": 0,
+    "ratati_ambele": 105
+   },
+   "intern_comun": {
+    "sens_A": 0.9114671163575042,
+    "sens_B": 0.9064080944350759,
+    "fp_scan_A": 1.0765765765765767,
+    "fp_scan_B": 1.097972972972973,
+    "pastrati": 1075,
+    "pierduti": 6,
+    "recuperati": 0,
+    "ratati_ambele": 105
+   }
+  },
+  "doza_10 -> E2L_nps_d10": {
+   "fix": {
+    "sens_A": 0.9114671163575042,
+    "sens_B": 0.9005059021922428,
+    "fp_scan_A": 1.09009009009009,
+    "fp_scan_B": 1.0236486486486487,
+    "pastrati": 1052,
+    "pierduti": 29,
+    "recuperati": 16,
+    "ratati_ambele": 89
+   },
+   "intern_comun": {
+    "sens_A": 0.9114671163575042,
+    "sens_B": 0.8996627318718381,
+    "fp_scan_A": 1.0765765765765767,
+    "fp_scan_B": 1.0135135135135136,
+    "pastrati": 1051,
+    "pierduti": 30,
+    "recuperati": 16,
+    "ratati_ambele": 89
+   }
+  },
+  "doza_10 -> E2L_alb_d10": {
+   "fix": {
+    "sens_A": 0.9114671163575042,
+    "sens_B": 0.9139966273187183,
+    "fp_scan_A": 1.09009009009009,
+    "fp_scan_B": 1.115990990990991,
+    "pastrati": 1062,
+    "pierduti": 19,
+    "recuperati": 22,
+    "ratati_ambele": 83
+   },
+   "intern_comun": {
+    "sens_A": 0.9114671163575042,
+    "sens_B": 0.9131534569983136,
+    "fp_scan_A": 1.0765765765765767,
+    "fp_scan_B": 1.1024774774774775,
+    "pastrati": 1061,
+    "pierduti": 20,
+    "recuperati": 22,
+    "ratati_ambele": 83
+   }
+  },
+  "E1_sino_d10_s2 -> E2R_nps_d10_s2": {
+   "fix": {
+    "sens_A": 0.9215851602023609,
+    "sens_B": 0.8768971332209107,
+    "fp_scan_A": 1.0045045045045045,
+    "fp_scan_B": 1.3502252252252251,
+    "pastrati": 1033,
+    "pierduti": 60,
+    "recuperati": 7,
+    "ratati_ambele": 86
+   },
+   "intern_comun": {
+    "sens_A": 0.9215851602023609,
+    "sens_B": 0.8768971332209107,
+    "fp_scan_A": 0.9988738738738738,
+    "fp_scan_B": 1.3333333333333333,
+    "pastrati": 1033,
+    "pierduti": 60,
+    "recuperati": 7,
+    "ratati_ambele": 86
+   }
+  },
+  "E1_sino_d10_s2 -> E2R_alb_d10_s2": {
+   "fix": {
+    "sens_A": 0.9215851602023609,
+    "sens_B": 0.8777403035413154,
+    "fp_scan_A": 1.0045045045045045,
+    "fp_scan_B": 1.311936936936937,
+    "pastrati": 1030,
+    "pierduti": 63,
+    "recuperati": 11,
+    "ratati_ambele": 82
+   },
+   "intern_comun": {
+    "sens_A": 0.9215851602023609,
+    "sens_B": 0.8768971332209107,
+    "fp_scan_A": 0.9988738738738738,
+    "fp_scan_B": 1.2972972972972974,
+    "pastrati": 1029,
+    "pierduti": 64,
+    "recuperati": 11,
+    "ratati_ambele": 82
+   }
+  },
+  "doza_10 -> E2V_nps_d10": {
+   "fix": {
+    "sens_A": 0.9114671163575042,
+    "sens_B": 0.9131534569983136,
+    "fp_scan_A": 1.09009009009009,
+    "fp_scan_B": 1.063063063063063,
+    "pastrati": 1064,
+    "pierduti": 17,
+    "recuperati": 19,
+    "ratati_ambele": 86
+   },
+   "intern_comun": {
+    "sens_A": 0.9114671163575042,
+    "sens_B": 0.9123102866779089,
+    "fp_scan_A": 1.0765765765765767,
+    "fp_scan_B": 1.0495495495495495,
+    "pastrati": 1064,
+    "pierduti": 17,
+    "recuperati": 18,
+    "ratati_ambele": 87
+   }
+  }
+ },
+ "verificare": {
+  "original -> doza_50": {
+   "fisier": "$NOISE_STUDY_HOME/articol_zgomot/rezultate/pas4/comparatie_original_vs_doza_50.json",
+   "OK": true
+  },
+  "original -> doza_25": {
+   "fisier": "$NOISE_STUDY_HOME/articol_zgomot/rezultate/pas4/comparatie_original_vs_doza_25.json",
+   "OK": true
+  },
+  "original -> doza_10": {
+   "fisier": "$NOISE_STUDY_HOME/articol_zgomot/rezultate/pas4/comparatie_original_vs_doza_10.json",
+   "OK": true
+  },
+  "original -> E1_sino_d10_s2": {
+   "fisier": "$NOISE_STUDY_HOME/articol_zgomot/rezultate/pas9/comparatie_original_vs_E1_sino_d10_s2.json",
+   "OK": true
+  },
+  "doza_10 -> E1_sino_d10_s2": {
+   "fisier": "$NOISE_STUDY_HOME/articol_zgomot/rezultate/pas9/comparatie_doza_10_vs_E1_sino_d10_s2.json",
+   "OK": true
+  },
+  "original -> E2_nps_d10": {
+   "fisier": "$NOISE_STUDY_HOME/articol_zgomot/rezultate/pas9/comparatie_original_vs_E2_nps_d10.json",
+   "OK": true
+  },
+  "original -> E2_alb_d10": {
+   "fisier": "$NOISE_STUDY_HOME/articol_zgomot/rezultate/pas9/comparatie_original_vs_E2_alb_d10.json",
+   "OK": true
+  },
+  "doza_10 -> E2_nps_d10": {
+   "fisier": "$NOISE_STUDY_HOME/articol_zgomot/rezultate/pas9/comparatie_doza_10_vs_E2_nps_d10.json",
+   "OK": true
+  },
+  "doza_10 -> E2_alb_d10": {
+   "fisier": "$NOISE_STUDY_HOME/articol_zgomot/rezultate/pas9/comparatie_doza_10_vs_E2_alb_d10.json",
+   "OK": true
+  },
+  "original -> E9_sino_40mAs": {
+   "fisier": "$NOISE_STUDY_HOME/articol_zgomot/rezultate/pas9/comparatie_original_vs_E9_sino_40mAs.json",
+   "OK": true
+  },
+  "original -> E9_sino_20mAs": {
+   "fisier": "$NOISE_STUDY_HOME/articol_zgomot/rezultate/pas9/comparatie_original_vs_E9_sino_20mAs.json",
+   "OK": true
+  },
+  "doza_10 -> E5_sino_d10_x092": {
+   "fisier": "$NOISE_STUDY_HOME/articol_zgomot/rezultate/pas9/comparatie_doza_10_vs_E5_sino_d10_x092.json",
+   "OK": true
+  },
+  "doza_10 -> E5_sino_d10_x108": {
+   "fisier": "$NOISE_STUDY_HOME/articol_zgomot/rezultate/pas9/comparatie_doza_10_vs_E5_sino_d10_x108.json",
+   "OK": true
+  },
+  "doza_10 -> E2L_nps_d10": {
+   "fisier": "$NOISE_STUDY_HOME/articol_zgomot/rezultate/pas9/comparatie_doza_10_vs_E2L_nps_d10.json",
+   "OK": true
+  },
+  "doza_10 -> E2L_alb_d10": {
+   "fisier": "$NOISE_STUDY_HOME/articol_zgomot/rezultate/pas9/comparatie_doza_10_vs_E2L_alb_d10.json",
+   "OK": true
+  },
+  "E1_sino_d10_s2 -> E2R_nps_d10_s2": {
+   "fisier": "$NOISE_STUDY_HOME/articol_zgomot/rezultate/pas9/comparatie_E1_sino_d10_s2_vs_E2R_nps_d10_s2.json",
+   "OK": true
+  },
+  "E1_sino_d10_s2 -> E2R_alb_d10_s2": {
+   "fisier": "$NOISE_STUDY_HOME/articol_zgomot/rezultate/pas9/comparatie_E1_sino_d10_s2_vs_E2R_alb_d10_s2.json",
+   "OK": true
+  },
+  "doza_10 -> E2V_nps_d10": {
+   "fisier": "$NOISE_STUDY_HOME/articol_zgomot/rezultate/pas9/comparatie_doza_10_vs_E2V_nps_d10.json",
+   "OK": true
+  }
+ },
+ "nucleu_reproductibil_10": {
+  "fix": {
+   "pierduti_realizarea_1": 44,
+   "pierduti_realizarea_2": 39,
+   "pierduti_in_ambele": 28
+  },
+  "intern_comun": {
+   "pierduti_realizarea_1": 44,
+   "pierduti_realizarea_2": 39,
+   "pierduti_in_ambele": 28
+  }
+ }
+}

@@ -1,0 +1,341 @@
+{
+ "toate": {
+  "n": 888,
+  "M5_plaman": {
+   "medie_inainte": 0.00017493793891498272,
+   "medie_dupa": 2.6074559093011906,
+   "sd_inainte": 78.11918964168417,
+   "sd_dupa": 72.75508807979088,
+   "asim_inainte": 0.00012081831880407517,
+   "asim_dupa": 0.39208156663197735,
+   "fractie_plafonata": 0.05160705904555681,
+   "fractie_sub_-1024_detector": 0.052866828507087224,
+   "fractie_peste_300_detector": 2.0020035670762046e-07
+  },
+  "M5_tesut": {
+   "medie_inainte": 0.001119579675411248,
+   "medie_dupa": 0.02075508573338756,
+   "sd_inainte": 143.57386530608943,
+   "sd_dupa": 143.5249992449334,
+   "asim_inainte": -8.640495927634379e-05,
+   "asim_dupa": 0.0021816215765523717,
+   "fractie_plafonata": 4.907129650241407e-06,
+   "fractie_sub_-1024_detector": 5.113708021726285e-06,
+   "fractie_peste_300_detector": 0.03316455015334986
+  },
+  "M1_plaman": {
+   "medie_inainte": -0.0015939221378499504,
+   "medie_dupa": 5.045720225492563,
+   "sd_inainte": 98.92127386447804,
+   "sd_dupa": 89.79014389087128,
+   "asim_inainte": -0.00010987455251381564,
+   "asim_dupa": 0.450941795253979,
+   "fractie_plafonata": 0.0865087770458679,
+   "fractie_sub_-1024_detector": 0.08753841933308992,
+   "fractie_peste_300_detector": 6.466575613325475e-07
+  },
+  "M1_tesut": {
+   "medie_inainte": 0.0004635869395239969,
+   "medie_dupa": 0.01481680123091105,
+   "sd_inainte": 123.86115274516771,
+   "sd_dupa": 123.86013134002067,
+   "asim_inainte": 5.9015329877466926e-05,
+   "asim_dupa": 0.0009194310977347987,
+   "fractie_plafonata": 9.964311428952352e-08,
+   "fractie_sub_-1024_detector": 9.964311428952352e-08,
+   "fractie_peste_300_detector": 0.020760929487876292
+  },
+  "M2_plaman": {
+   "medie_inainte": -0.0019249679380173123,
+   "medie_dupa": 6.497277832782377,
+   "sd_inainte": 109.10870215083366,
+   "sd_dupa": 97.796989307712,
+   "asim_inainte": -5.536358751705663e-05,
+   "asim_dupa": 0.49849346952563617,
+   "fractie_plafonata": 0.10232744722035478,
+   "fractie_sub_-1024_detector": 0.1036109825957478,
+   "fractie_peste_300_detector": 1.0494679077665483e-06
+  },
+  "M2_tesut": {
+   "medie_inainte": -0.0009318494043486633,
+   "medie_dupa": 0.011581415616606828,
+   "sd_inainte": 134.68522213277421,
+   "sd_dupa": 134.68442679531995,
+   "asim_inainte": -5.009088738809839e-05,
+   "asim_dupa": 0.000969043019425714,
+   "fractie_plafonata": 3.124964508170559e-07,
+   "fractie_sub_-1024_detector": 3.124964508170559e-07,
+   "fractie_peste_300_detector": 0.02741533655313852
+  },
+  "M3_plaman": {
+   "medie_inainte": -0.0014452041483085537,
+   "medie_dupa": 2.0285151772525642,
+   "sd_inainte": 71.76452322556852,
+   "sd_dupa": 67.73571581280224,
+   "asim_inainte": -1.353926869427808e-05,
+   "asim_dupa": 0.3598669088251203,
+   "fractie_plafonata": 0.0433720164145716,
+   "fractie_sub_-1024_detector": 0.04417269020796524,
+   "fractie_peste_300_detector": 0.0
+  },
+  "M3_tesut": {
+   "medie_inainte": -0.00018034554487815802,
+   "medie_dupa": 0.017702857835995636,
+   "sd_inainte": 128.9301192198212,
+   "sd_dupa": 128.8675905553876,
+   "asim_inainte": 6.22530640670191e-05,
+   "asim_dupa": 0.0011595086823546752,
+   "fractie_plafonata": 6.851328464230184e-07,
+   "fractie_sub_-1024_detector": 7.04581770218307e-07,
+   "fractie_peste_300_detector": 0.025024558958428433
+  },
+  "M4_plaman": {
+   "medie_inainte": -0.0037766840367560624,
+   "medie_dupa": 2.8342438847930005,
+   "sd_inainte": 79.23983991377176,
+   "sd_dupa": 74.41733328535585,
+   "asim_inainte": 6.460613121111628e-05,
+   "asim_dupa": 0.40990776567339815,
+   "fractie_plafonata": 0.05363660760845654,
+   "fractie_sub_-1024_detector": 0.05498078007284392,
+   "fractie_peste_300_detector": 2.5780684159098307e-07
+  },
+  "M4_tesut": {
+   "medie_inainte": -0.0021778562363268814,
+   "medie_dupa": 0.013982285976874304,
+   "sd_inainte": 139.90695507494448,
+   "sd_dupa": 139.90644448089392,
+   "asim_inainte": -7.95364343645774e-05,
+   "asim_dupa": 0.0014556760749327624,
+   "fractie_plafonata": 1.8620641167092607e-06,
+   "fractie_sub_-1024_detector": 1.8620641167092607e-06,
+   "fractie_peste_300_detector": 0.03200515197014955
+  }
+ },
+ "BONE": {
+  "n": 220,
+  "M5_plaman": {
+   "medie_inainte": -0.002218659467176984,
+   "medie_dupa": 29.253154284054332,
+   "sd_inainte": 209.15251739486348,
+   "sd_dupa": 167.72556213324702,
+   "asim_inainte": -0.00042722613926955987,
+   "asim_dupa": 1.2830770751441545,
+   "fractie_plafonata": 0.21578474390367466,
+   "fractie_sub_-1024_detector": 0.21652958141508788,
+   "fractie_peste_300_detector": 0.0005488329238991776
+  },
+  "M5_tesut": {
+   "medie_inainte": 0.0022466049451198376,
+   "medie_dupa": 4.6130590052097995,
+   "sd_inainte": 413.3025290166901,
+   "sd_dupa": 399.98961375621576,
+   "asim_inainte": 3.2737720092531615e-06,
+   "asim_dupa": 0.32713232316678753,
+   "fractie_plafonata": 0.016094199310001035,
+   "fractie_sub_-1024_detector": 0.016124111413899234,
+   "fractie_peste_300_detector": 0.20184632958775772
+  },
+  "M1_plaman": {
+   "medie_inainte": 0.01262510715898188,
+   "medie_dupa": 58.95071689231035,
+   "sd_inainte": 294.4655249233529,
+   "sd_dupa": 222.31807804537146,
+   "asim_inainte": -7.107388804041386e-05,
+   "asim_dupa": 1.1590344742867091,
+   "fractie_plafonata": 0.2961592801799368,
+   "fractie_sub_-1024_detector": 0.2967718165232712,
+   "fractie_peste_300_detector": 0.001261102208908173
+  },
+  "M1_tesut": {
+   "medie_inainte": 0.0088031187184304,
+   "medie_dupa": 2.2256048403343014,
+   "sd_inainte": 380.80015327034437,
+   "sd_dupa": 374.94701391208343,
+   "asim_inainte": 6.003085142349051e-05,
+   "asim_dupa": 0.12982521433944377,
+   "fractie_plafonata": 0.011104999124486592,
+   "fractie_sub_-1024_detector": 0.011129910115405775,
+   "fractie_peste_300_detector": 0.19936880529553702
+  },
+  "M2_plaman": {
+   "medie_inainte": 0.004533565118240371,
+   "medie_dupa": 56.73126599381596,
+   "sd_inainte": 289.131417634662,
+   "sd_dupa": 218.37241936718976,
+   "asim_inainte": -0.00018792017795186982,
+   "asim_dupa": 1.1460180019581947,
+   "fractie_plafonata": 0.29331846376656034,
+   "fractie_sub_-1024_detector": 0.293937421555927,
+   "fractie_peste_300_detector": 0.0011134630135727613
+  },
+  "M2_tesut": {
+   "medie_inainte": -0.0027000959931959665,
+   "medie_dupa": 1.9656000042889261,
+   "sd_inainte": 372.3007135286723,
+   "sd_dupa": 366.9460312938063,
+   "asim_inainte": -5.6491302294862345e-05,
+   "asim_dupa": 0.12183123908261276,
+   "fractie_plafonata": 0.009924144954852237,
+   "fractie_sub_-1024_detector": 0.009948359555402143,
+   "fractie_peste_300_detector": 0.19473523993547953
+  },
+  "M3_plaman": {
+   "medie_inainte": -0.001521510583775784,
+   "medie_dupa": 30.3208671871362,
+   "sd_inainte": 206.07937887070727,
+   "sd_dupa": 165.72566540537397,
+   "asim_inainte": 0.00011480262432736252,
+   "asim_dupa": 1.0059154803126207,
+   "fractie_plafonata": 0.22438652360483025,
+   "fractie_sub_-1024_detector": 0.22524253479586603,
+   "fractie_peste_300_detector": 0.00032165126486897555
+  },
+  "M3_tesut": {
+   "medie_inainte": -0.0029426662111550627,
+   "medie_dupa": 2.926103644517398,
+   "sd_inainte": 392.31798454473955,
+   "sd_dupa": 383.94381117846666,
+   "asim_inainte": 3.875426015493034e-05,
+   "asim_dupa": 0.17617570954739403,
+   "fractie_plafonata": 0.012842258048488122,
+   "fractie_sub_-1024_detector": 0.01287289959803218,
+   "fractie_peste_300_detector": 0.2000467483473839
+  },
+  "M4_plaman": {
+   "medie_inainte": 0.003042095197025742,
+   "medie_dupa": 29.132250228540066,
+   "sd_inainte": 201.9517163956155,
+   "sd_dupa": 162.56160638222906,
+   "asim_inainte": 0.00018474919271236137,
+   "asim_dupa": 0.9892795479241085,
+   "fractie_plafonata": 0.2202737787502026,
+   "fractie_sub_-1024_detector": 0.22115709859798138,
+   "fractie_peste_300_detector": 0.0002891170967489725
+  },
+  "M4_tesut": {
+   "medie_inainte": -0.0034837290526986186,
+   "medie_dupa": 2.6559758015337547,
+   "sd_inainte": 383.94644793878126,
+   "sd_dupa": 375.94521085953744,
+   "asim_inainte": -5.4981251573472924e-05,
+   "asim_dupa": 0.1647355303484101,
+   "fractie_plafonata": 0.011846906278233458,
+   "fractie_sub_-1024_detector": 0.01187681561130455,
+   "fractie_peste_300_detector": 0.19545604423190258
+  }
+ },
+ "altele": {
+  "n": 668,
+  "M5_plaman": {
+   "medie_inainte": 0.0009028867880126242,
+   "medie_dupa": 1.324194863957427,
+   "sd_inainte": 63.897996368810254,
+   "sd_dupa": 61.568464565740406,
+   "asim_inainte": 0.00027050351519144545,
+   "asim_dupa": 0.2736066844130799,
+   "fractie_plafonata": 0.0320100494620592,
+   "fractie_sub_-1024_detector": 0.03331075153107431,
+   "fractie_peste_300_detector": 0.0
+  },
+  "M5_tesut": {
+   "medie_inainte": 0.0010254624833008073,
+   "medie_dupa": 0.0077830899634394055,
+   "sd_inainte": 112.37882741822608,
+   "sd_dupa": 112.37721415835045,
+   "asim_inainte": -0.00010369120851575907,
+   "asim_dupa": 0.0006089623451208583,
+   "fractie_plafonata": 1.22187529172172e-07,
+   "fractie_sub_-1024_detector": 1.3454286813383453e-07,
+   "fractie_peste_300_detector": 0.015015638088995982
+  },
+  "M1_plaman": {
+   "medie_inainte": -0.00201938183415481,
+   "medie_dupa": 2.5979181411857857,
+   "sd_inainte": 80.06439122875413,
+   "sd_dupa": 75.06935064032102,
+   "asim_inainte": -0.00011924416409834004,
+   "asim_dupa": 0.3088619840933774,
+   "fractie_plafonata": 0.054572227787883294,
+   "fractie_sub_-1024_detector": 0.057262557030197024,
+   "fractie_peste_300_detector": 0.0
+  },
+  "M1_tesut": {
+   "medie_inainte": 0.0003245735545592558,
+   "medie_dupa": 0.002324498305815601,
+   "sd_inainte": 96.59190008562251,
+   "sd_dupa": 96.59190008691859,
+   "asim_inainte": 5.873434667180732e-05,
+   "asim_dupa": 0.0002670510664181309,
+   "fractie_plafonata": 0.0,
+   "fractie_sub_-1024_detector": 0.0,
+   "fractie_peste_300_detector": 0.007676952467377722
+  },
+  "M2_plaman": {
+   "medie_inainte": -0.0034611341952843523,
+   "medie_dupa": 3.72606997709577,
+   "sd_inainte": 89.65972660517696,
+   "sd_dupa": 83.23162705384976,
+   "asim_inainte": -4.370047861051989e-05,
+   "asim_dupa": 0.3670628639902664,
+   "fractie_plafonata": 0.07011113034664682,
+   "fractie_sub_-1024_detector": 0.0725354988637466,
+   "fractie_peste_300_detector": 0.0
+  },
+  "M2_tesut": {
+   "medie_inainte": -0.0007934149368808746,
+   "medie_dupa": 0.00145639801212828,
+   "sd_inainte": 108.29300422992097,
+   "sd_dupa": 108.29298936680931,
+   "asim_inainte": -4.598400624147007e-05,
+   "asim_dupa": 0.00026451448563080736,
+   "fractie_plafonata": 0.0,
+   "fractie_sub_-1024_detector": 0.0,
+   "fractie_peste_300_detector": 0.011085135032364218
+  },
+  "M3_plaman": {
+   "medie_inainte": -0.0014452041483085537,
+   "medie_dupa": 0.9732875551917325,
+   "sd_inainte": 58.905168571991354,
+   "sd_dupa": 56.399714924825474,
+   "asim_inainte": -7.954137871069153e-05,
+   "asim_dupa": 0.23299546218993572,
+   "fractie_plafonata": 0.02561936063779232,
+   "fractie_sub_-1024_detector": 0.027202087276416556,
+   "fractie_peste_300_detector": 0.0
+  },
+  "M3_tesut": {
+   "medie_inainte": -0.00015808480085046574,
+   "medie_dupa": 0.0036912997203163455,
+   "sd_inainte": 100.02356567932452,
+   "sd_dupa": 100.0235634939133,
+   "asim_inainte": 7.38692679071799e-05,
+   "asim_dupa": 0.0004283589155695553,
+   "fractie_plafonata": 0.0,
+   "fractie_sub_-1024_detector": 0.0,
+   "fractie_peste_300_detector": 0.01013703519485553
+  },
+  "M4_plaman": {
+   "medie_inainte": -0.00523397858201087,
+   "medie_dupa": 1.4756987625364135,
+   "sd_inainte": 66.1317110070321,
+   "sd_dupa": 62.90687565938505,
+   "asim_inainte": 1.601304925732436e-05,
+   "asim_dupa": 0.28040748793596687,
+   "fractie_plafonata": 0.03446018143967322,
+   "fractie_sub_-1024_detector": 0.03654352208023941,
+   "fractie_peste_300_detector": 0.0
+  },
+  "M4_tesut": {
+   "medie_inainte": -0.0014153796115601754,
+   "medie_dupa": 0.0017685279100257715,
+   "sd_inainte": 112.21963165977928,
+   "sd_dupa": 112.21950952396213,
+   "asim_inainte": -8.112909900898083e-05,
+   "asim_dupa": 0.0005557146057827297,
+   "fractie_plafonata": 0.0,
+   "fractie_sub_-1024_detector": 3.988005414064717e-08,
+   "fractie_peste_300_detector": 0.014492113445767014
+  }
+ }
+}

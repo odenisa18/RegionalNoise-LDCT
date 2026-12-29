@@ -1,0 +1,7 @@
+{
+    "model_path": "trained_models_v4/model_luna16_fold8.pt",
+    "data_base_dir": "/data/noise_study/monai_det/resampled/",
+    "data_list_file_path": "/data/noise_study/monai_det/datasplit_v4/dataset_fold8.json",
+    "tfevent_path": "tfevent_train_v4/fold8",
+    "result_list_file_path": "result_v4/result_luna16_fold8.json"
+}

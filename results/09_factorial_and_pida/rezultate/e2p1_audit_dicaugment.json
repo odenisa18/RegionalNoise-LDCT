@@ -1,0 +1,191 @@
+{
+ "versiune_dicaugment": "1.0.7",
+ "versiune_numpy": "2.5.5",
+ "director_kerneluri": "<site-packages>\\dicaugment\\augmentations\\dicom\\data\\kernels",
+ "copia_identica": {
+  "b10f": true,
+  "b20f": true,
+  "b22f": true,
+  "b26f": true,
+  "b30f": true,
+  "b31f": true,
+  "b35f": true,
+  "b36f": true,
+  "b40f": true,
+  "b41f": true,
+  "b43f": true,
+  "b45f": true,
+  "b46f": true,
+  "b50f": true,
+  "b60f": true,
+  "b70f": true,
+  "b75f": true,
+  "b80f": true,
+  "bone": true,
+  "boneplus": true,
+  "chest": true,
+  "detail": true,
+  "edge": true,
+  "lung": true,
+  "soft": true,
+  "standard": true,
+  "volum_complet_standard_m20": true
+ },
+ "corelatie_z_lag_1_8": {
+  "1": 1.0,
+  "2": 1.0,
+  "3": 1.0,
+  "4": 0.9999999999999998,
+  "5": 1.0,
+  "6": 1.0,
+  "7": 1.0,
+  "8": 1.0
+ },
+ "aceeasi_sectiune_pe_tot_volumul": true,
+ "magnitude_int16": {
+  "1": {
+   "sd_realizat": 0.6844691203120331,
+   "raport_sd_magnitude": 0.6844691203120331,
+   "fractie_zero": 0.68414306640625,
+   "medie": -0.0028076171875
+  },
+  "2": {
+   "sd_realizat": 1.6466567909676808,
+   "raport_sd_magnitude": 0.8233283954838404,
+   "fractie_zero": 0.38531494140625,
+   "medie": -0.00286865234375
+  },
+  "5": {
+   "sd_realizat": 4.618872357697684,
+   "raport_sd_magnitude": 0.9237744715395367,
+   "fractie_zero": 0.1610107421875,
+   "medie": -0.0015869140625
+  },
+  "10": {
+   "sd_realizat": 9.609898831852348,
+   "raport_sd_magnitude": 0.9609898831852348,
+   "fractie_zero": 0.0772705078125,
+   "medie": -0.00177001953125
+  },
+  "20": {
+   "sd_realizat": 19.604177829507083,
+   "raport_sd_magnitude": 0.9802088914753542,
+   "fractie_zero": 0.04034423828125,
+   "medie": -0.00177001953125
+  },
+  "40": {
+   "sd_realizat": 39.603437351104866,
+   "raport_sd_magnitude": 0.9900859337776217,
+   "fractie_zero": 0.01971435546875,
+   "medie": 0.0009765625
+  }
+ },
+ "textura_kerneluri_512_0p7mm": {
+  "b10f": {
+   "f_mean_per_mm": 0.2527870473952269,
+   "f_med_per_mm": 0.24274553571428573
+  },
+  "b20f": {
+   "f_mean_per_mm": 0.29470761516053773,
+   "f_med_per_mm": 0.284721283789536
+  },
+  "b22f": {
+   "f_mean_per_mm": 0.33177072199250746,
+   "f_med_per_mm": 0.3253520502054098
+  },
+  "b26f": {
+   "f_mean_per_mm": 0.3245472113462269,
+   "f_med_per_mm": 0.3117267617954088
+  },
+  "b30f": {
+   "f_mean_per_mm": 0.33303820332272893,
+   "f_med_per_mm": 0.32550754649754204
+  },
+  "b31f": {
+   "f_mean_per_mm": 0.39431975344186065,
+   "f_med_per_mm": 0.38871704001889645
+  },
+  "b35f": {
+   "f_mean_per_mm": 0.35123847853455686,
+   "f_med_per_mm": 0.34594838905050423
+  },
+  "b36f": {
+   "f_mean_per_mm": 0.4165833181726589,
+   "f_med_per_mm": 0.4134080582142304
+  },
+  "b40f": {
+   "f_mean_per_mm": 0.37680708201151103,
+   "f_med_per_mm": 0.36982235548618064
+  },
+  "b41f": {
+   "f_mean_per_mm": 0.42726483140204985,
+   "f_med_per_mm": 0.42429984167816825
+  },
+  "b43f": {
+   "f_mean_per_mm": 0.4086860719124453,
+   "f_med_per_mm": 0.4045662714373183
+  },
+  "b45f": {
+   "f_mean_per_mm": 0.4250374734068201,
+   "f_med_per_mm": 0.4271069892444745
+  },
+  "b46f": {
+   "f_mean_per_mm": 0.4679773175229076,
+   "f_med_per_mm": 0.47292497947616585
+  },
+  "b50f": {
+   "f_mean_per_mm": 0.4974664835582675,
+   "f_med_per_mm": 0.5058309799423633
+  },
+  "b60f": {
+   "f_mean_per_mm": 0.5839967585122627,
+   "f_med_per_mm": 0.5998948816094252
+  },
+  "b70f": {
+   "f_mean_per_mm": 0.5793047686161146,
+   "f_med_per_mm": 0.5950476932268578
+  },
+  "b75f": {
+   "f_mean_per_mm": 0.5889639494514081,
+   "f_med_per_mm": 0.6044456773684046
+  },
+  "b80f": {
+   "f_mean_per_mm": 0.5345036247304842,
+   "f_med_per_mm": 0.5427955190917458
+  },
+  "bone": {
+   "f_mean_per_mm": 0.6012987243725011,
+   "f_med_per_mm": 0.6259521705038256
+  },
+  "boneplus": {
+   "f_mean_per_mm": 0.6250991292409996,
+   "f_med_per_mm": 0.6458284044276478
+  },
+  "chest": {
+   "f_mean_per_mm": 0.42969230267594544,
+   "f_med_per_mm": 0.4300225531588861
+  },
+  "detail": {
+   "f_mean_per_mm": 0.45713537221555123,
+   "f_med_per_mm": 0.45817586804226373
+  },
+  "edge": {
+   "f_mean_per_mm": 0.64254004799988,
+   "f_med_per_mm": 0.664273488390758
+  },
+  "lung": {
+   "f_mean_per_mm": 0.5249849186597463,
+   "f_med_per_mm": 0.5374625607103606
+  },
+  "soft": {
+   "f_mean_per_mm": 0.34204470736093223,
+   "f_med_per_mm": 0.3380724791165369
+  },
+  "standard": {
+   "f_mean_per_mm": 0.3911077396191813,
+   "f_med_per_mm": 0.3906648576604272
+  }
+ },
+ "magnitude_int_acceptat": "NU: TypeError: 'int' object is not subscriptable",
+ "ordinea_axelor": "(H, W, D): adancimea e ultima axa; un volum (Z, H, W) dat direct ar primi campul 2D in planul (Z, H)"
+}

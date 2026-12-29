@@ -1,0 +1,8 @@
+# Versions used on the GPU cluster (Python 3.10). Tests also pass with numpy 2.5, scipy 1.18, torch 2.15 (CPU).
+numpy==2.2.6
+scipy==1.15.3
+torch==2.14.1
+SimpleITK==2.5.6
+matplotlib==3.10.9
+# optional: only for experiments/09_factorial_and_pida/e2p1_dicaugment_audit.py
+# dicaugment==1.0.7
