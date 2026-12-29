@@ -13,7 +13,7 @@ measured but extended, and conditions with more candidates (high noise) reach fu
 For the main pairs: official CPM delta and CPM_4 delta, patient bootstrap 95% CI (2000).
 Rule (fixed 20 Dec 2026): if the sign or conclusion (CI contains / excludes 0) of a main pair changes between CPM and
 CPM_4, it is reported in Results; otherwise one sentence in Methods + the table in the supplement.
-Outputs: rezultate/art1/r1_audit_cpm/{audit_conditii.csv, audit_cpm.json}.
+Outputs: results/paper1/r1_audit_cpm/{audit_conditions.csv, audit_cpm.json}.
 
   python r1_cpm_audit.py
 """
@@ -24,18 +24,18 @@ import os
 
 import numpy as np
 
-from revision_common import OUT1, PAS4, ci, cpm_of, fr, load_annotations, load_scans, patient_resamples
+from revision_common import OUT1, STEP4, ci, cpm_of, fr, load_annotations, load_scans, patient_resamples
 
-CONDS = ["original", "doza_50", "doza_25", "doza_10", "E1_sino_d10_s2", "E2_nps_d10", "E2_alb_d10",
-         "E2R_nps_d10_s2", "E2R_alb_d10_s2", "E2L_nps_d10", "E2L_alb_d10", "E2V_nps_d10",
+CONDS = ["original", "dose_50", "dose_25", "dose_10", "E1_sino_d10_s2", "E2_nps_d10", "E2_white_d10",
+         "E2R_nps_d10_s2", "E2R_white_d10_s2", "E2L_nps_d10", "E2L_white_d10", "E2V_nps_d10",
          "E5_sino_d10_x092", "E5_sino_d10_x108", "E9_sino_40mAs", "E9_sino_20mAs",
-         "Fa_M1_alb_stat", "Fa_M2_nps_stat", "Fa_M3_alb_harta", "Fa_M4_nps_harta",
-         "Fb_M1_alb_stat", "Fb_M2_nps_stat", "Fb_M3_alb_harta", "Fb_M4_nps_harta",
-         "PIDA_global_d10", "PIDA_plaman_d10"]
-PAIRS = [("original", "doza_10"), ("doza_10", "E1_sino_d10_s2"), ("doza_10", "E2_nps_d10"),
-         ("doza_10", "E2_alb_d10"), ("E1_sino_d10_s2", "E2R_nps_d10_s2"), ("doza_10", "E2L_nps_d10"),
-         ("doza_10", "E2V_nps_d10"), ("original", "E9_sino_40mAs"), ("original", "E9_sino_20mAs"),
-         ("doza_10", "Fa_M3_alb_harta"), ("doza_10", "Fa_M4_nps_harta"), ("doza_10", "PIDA_global_d10")]
+         "Fa_M1_white_global", "Fa_M2_nps_global", "Fa_M3_white_map", "Fa_M4_nps_map",
+         "Fb_M1_white_global", "Fb_M2_nps_global", "Fb_M3_white_map", "Fb_M4_nps_map",
+         "PIDA_global_d10", "PIDA_lung_d10"]
+PAIRS = [("original", "dose_10"), ("dose_10", "E1_sino_d10_s2"), ("dose_10", "E2_nps_d10"),
+         ("dose_10", "E2_white_d10"), ("E1_sino_d10_s2", "E2R_nps_d10_s2"), ("dose_10", "E2L_nps_d10"),
+         ("dose_10", "E2V_nps_d10"), ("original", "E9_sino_40mAs"), ("original", "E9_sino_20mAs"),
+         ("dose_10", "Fa_M3_white_map"), ("dose_10", "Fa_M4_nps_map"), ("dose_10", "PIDA_global_d10")]
 TARGETS = list(getattr(fr, "FP_TARGETS", (0.125, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0)))
 T4 = [t for t in TARGETS if t <= 4.0]
 
@@ -66,7 +66,7 @@ def main():
     ann, exc = load_annotations()
     rows, per = [], {}
     for c in CONDS:
-        p = os.path.join(PAS4, c, "detectie", "result_all.csv")
+        p = os.path.join(STEP4, c, "detection", "result_all.csv")
         if not os.path.exists(p):
             print(f"(missing {c})")
             continue
@@ -77,27 +77,27 @@ def main():
         f, s_ = curve(per[c], series)
         fpmax = float(f.max())
         sv = sens(f, s_, TARGETS)
-        r = {"conditie": c, "cand_medie": float(n.mean()), "cand_mediana": float(np.median(n)), "cand_max": int(n.max()),
-             "scanari_la_plafon_100": int((n >= 100).sum()), "scor_minim": float(smin), "FP_max_pe_scanare": fpmax,
-             "sens_la_FP_max": float(s_[np.argmax(f)]), "CPM": float(np.mean(sv)), "CPM_4": float(np.mean(sv[:len(T4)]))}
+        r = {"condition": c, "cand_mean": float(n.mean()), "cand_median": float(np.median(n)), "cand_max": int(n.max()),
+             "scans_at_ceiling_100": int((n >= 100).sum()), "score_min": float(smin), "FP_max_per_scan": fpmax,
+             "sens_at_FP_max": float(s_[np.argmax(f)]), "CPM": float(np.mean(sv)), "CPM_4": float(np.mean(sv[:len(T4)]))}
         for t, v in zip(TARGETS, sv):
             r[f"sens@{t:g}"] = v
-            r[f"extrapolat@{t:g}"] = bool(t > fpmax)
-        r["verificare_CPM_oficial"] = bool(abs(r["CPM"] - cpm_of(per[c], series)) < 1e-9)
+            r[f"extrapolated@{t:g}"] = bool(t > fpmax)
+        r["check_CPM_official"] = bool(abs(r["CPM"] - cpm_of(per[c], series)) < 1e-9)
         rows.append(r)
-        print(("" if r["verificare_CPM_oficial"] else "!! CPM DIFFERS FROM THE EVALUATOR !! ") +f"{c:18s} cand/scan {r['cand_medie']:5.2f} (max {r['cand_max']:3d}, at cap {r['scanari_la_plafon_100']}) "
+        print(("" if r["check_CPM_official"] else "!! CPM DIFFERS FROM THE EVALUATOR !! ") +f"{c:18s} cand/scan {r['cand_mean']:5.2f} (max {r['cand_max']:3d}, at cap {r['scans_at_ceiling_100']}) "
               f"min score {smin:.3f} | FP max {fpmax:5.2f} | CPM {r['CPM']:.4f} CPM_4 {r['CPM_4']:.4f} | extrapolated: "
               + ",".join(f"{t:g}" for t in TARGETS if t > fpmax), flush=True)
-    with open(os.path.join(out, "audit_conditii.csv"), "w", newline="") as fh:
+    with open(os.path.join(out, "audit_conditions.csv"), "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
 
     reps = patient_resamples(series, a.bootstrap, seed=20)
-    res = {"nota": "sens_at = np.interp pe curba FROC; dincolo de FP maxim atins valoarea e plafonata (ca scriptul "
-                   "oficial LUNA16). CPM_4 = media sensibilitatilor la 0,125-4 FP/scanare. Bootstrap pe pacient "
-                   "(887 de clustere), aceleasi replicari pentru ambele conditii.",
-           "bootstrap": a.bootstrap, "perechi": {}}
+    res = {"note": "sens_at = np.interp on the FROC curve; beyond the largest FP reached the value is capped (as in the "
+                   "official LUNA16 script). CPM_4 = mean sensitivity at 0.125-4 FP/scan. Patient bootstrap "
+                   "(887 clusters), the same replicates for both conditions.",
+           "bootstrap": a.bootstrap, "pairs": {}}
     for A, B in PAIRS:
         if A not in per or B not in per:
             continue
@@ -108,20 +108,20 @@ def main():
             va, vb = sens(fa, sa, TARGETS), sens(fb, sb, TARGETS)
             d7.append(np.mean(vb) - np.mean(va))
             d4.append(np.mean(vb[:len(T4)]) - np.mean(va[:len(T4)]))
-        ra = next(r for r in rows if r["conditie"] == A)
-        rb = next(r for r in rows if r["conditie"] == B)
-        x = {"delta_CPM": rb["CPM"] - ra["CPM"], "IC95_CPM": ci(d7),
-             "delta_CPM_4": rb["CPM_4"] - ra["CPM_4"], "IC95_CPM_4": ci(d4)}
-        x["concluzia_se_schimba"] = bool((x["IC95_CPM"][1] < 0 or x["IC95_CPM"][0] > 0)
-                                         != (x["IC95_CPM_4"][1] < 0 or x["IC95_CPM_4"][0] > 0)
+        ra = next(r for r in rows if r["condition"] == A)
+        rb = next(r for r in rows if r["condition"] == B)
+        x = {"delta_CPM": rb["CPM"] - ra["CPM"], "CI95_CPM": ci(d7),
+             "delta_CPM_4": rb["CPM_4"] - ra["CPM_4"], "CI95_CPM_4": ci(d4)}
+        x["conclusion_se_changes"] = bool((x["CI95_CPM"][1] < 0 or x["CI95_CPM"][0] > 0)
+                                         != (x["CI95_CPM_4"][1] < 0 or x["CI95_CPM_4"][0] > 0)
                                          or np.sign(x["delta_CPM"]) != np.sign(x["delta_CPM_4"]))
-        res["perechi"][f"{A} -> {B}"] = x
-        print(f"  {A} -> {B}: dCPM {x['delta_CPM']:+.4f} [{x['IC95_CPM'][0]:+.4f}; {x['IC95_CPM'][1]:+.4f}] | dCPM_4 "
-              f"{x['delta_CPM_4']:+.4f} [{x['IC95_CPM_4'][0]:+.4f}; {x['IC95_CPM_4'][1]:+.4f}]"
-              + ("  <-- CONCLUSION CHANGES" if x["concluzia_se_schimba"] else ""), flush=True)
-    res["conditii"] = rows
+        res["pairs"][f"{A} -> {B}"] = x
+        print(f"  {A} -> {B}: dCPM {x['delta_CPM']:+.4f} [{x['CI95_CPM'][0]:+.4f}; {x['CI95_CPM'][1]:+.4f}] | dCPM_4 "
+              f"{x['delta_CPM_4']:+.4f} [{x['CI95_CPM_4'][0]:+.4f}; {x['CI95_CPM_4'][1]:+.4f}]"
+              + ("  <-- CONCLUSION CHANGES" if x["conclusion_se_changes"] else ""), flush=True)
+    res["conditions"] = rows
     json.dump(res, open(os.path.join(out, "audit_cpm.json"), "w"), indent=1)
-    print(f"\nWritten: {out}/audit_cpm.json and audit_conditii.csv")
+    print(f"\nWritten: {out}/audit_cpm.json and audit_conditions.csv")
 
 
 if __name__ == "__main__":

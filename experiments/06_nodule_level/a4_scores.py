@@ -9,7 +9,7 @@
   4. figure: original score vs score at 10 %, with the threshold.
 Without repeated noise realizations (E1) the dose effect cannot be separated from the normal score fluctuation
 between realizations; these results describe the step-4 realization.
-Outputs in <rezultate/pas7/a4>: a4_scoruri.json, a4_marja.csv, a4_scor_original_vs_10.png.
+Outputs in <results/step7/a4>: a4_scores.json, a4_margin.csv, a4_score_original_vs_10.png.
 
   python a4_scores.py          # after A1 (ideally A3); ~1 min, CPU
 """
@@ -21,10 +21,10 @@ import sys
 
 import numpy as np
 
-from nodule_common import (CONDS, PAS7, cluster_boot_index, load_thresholds, logistic_cluster_robust, pct, read_csv,
+from nodule_common import (CONDS, STEP7, cluster_boot_index, load_thresholds, logistic_cluster_robust, pct, read_csv,
                         thr_for, wilson, write_csv)
 
-OUT = os.path.join(PAS7, "a4")
+OUT = os.path.join(STEP7, "a4")
 MARGIN_BINS = [(-1e9, 0.5, "0-0,5"), (0.5, 1.0, "0,5-1"), (1.0, 2.0, "1-2"), (2.0, 3.0, "2-3"), (3.0, 1e9, ">=3")]
 
 
@@ -38,7 +38,7 @@ def main():
     ap.add_argument("--bootstrap", type=int, default=2000)
     a = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
-    p1 = os.path.join(PAS7, "a1", "noduli_toate.csv")
+    p1 = os.path.join(STEP7, "a1", "nodules_all.csv")
     if not os.path.exists(p1):
         sys.exit(f"missing {p1}: run a1_lost_nodules.py first")
     rows = read_csv(p1)
@@ -50,42 +50,42 @@ def main():
     has_juxta = any(r.get("juxtapleural") in ("0", "1") for r in rows)
     sc = {c: np.array([float(r[f"score_{c}"]) for r in rows]) for c in CONDS}
     sbin = np.array([r["size_bin"] for r in rows])
-    R = {"n_noduli": len(rows), "nota": "o singura realizare de zgomot pe doza; fara E1 nu se separa fluctuatia normala"}
+    R = {"n_nodules": len(rows), "note": "a single noise realization per dose; without E1 the normal fluctuation cannot be separated"}
 
-    # 1. delta scor
-    R["delta_scor"] = {}
+    # 1. score change
+    R["delta_score"] = {}
     for c in CONDS[1:]:
         d = sc[c] - sc["original"]
         out = {}
-        for name in ["toate"] + sorted(set(sbin)):
-            g = np.ones(len(d), bool) if name == "toate" else sbin == name
+        for name in ["all"] + sorted(set(sbin)):
+            g = np.ones(len(d), bool) if name == "all" else sbin == name
             bs = []
             for w in cluster_boot_index(scan[g], a.bootstrap, seed=2):
                 bs.append(float(np.median(np.repeat(d[g], w))))
-            out[name] = {"n": int(g.sum()), "mediana": float(np.median(d[g])), "IC95": [pct(bs, 2.5), pct(bs, 97.5)],
-                         "fractie_scade": float(np.mean(d[g] < 0)), "fractie_scade_peste_0.1": float(np.mean(d[g] < -0.1))}
-        R["delta_scor"][c] = out
+            out[name] = {"n": int(g.sum()), "median": float(np.median(d[g])), "CI95": [pct(bs, 2.5), pct(bs, 97.5)],
+                         "fraction_drops": float(np.mean(d[g] < 0)), "fraction_drops_above_0.1": float(np.mean(d[g] < -0.1))}
+        R["delta_score"][c] = out
 
     # 2-3. P(lost) vs margin to threshold
-    marja_rows = []
-    R["pierdere_vs_marja"] = {}
+    margin_rows = []
+    R["loss_vs_margin"] = {}
     for t, thr in thrs.items():
         th = np.array([thr_for(thr, f) for f in fold])
         det0 = sc["original"] >= th
         marg = logit(sc["original"]) - logit(th)
-        R["pierdere_vs_marja"][t] = {}
+        R["loss_vs_margin"][t] = {}
         for c in CONDS[1:]:
             lost = det0 & (sc[c] < th)
             tab = []
             for lo, hi, name in MARGIN_BINS:
                 g = det0 & (marg >= lo) & (marg < hi)
                 k, n = int(lost[g].sum()), int(g.sum())
-                rec = {"prag": t, "conditie": c, "marja_logit": name, "n_detectati": n, "pierduti": k,
-                       "p_pierdut": k / n if n else float("nan"), "wilson_lo": wilson(k, n)[0], "wilson_hi": wilson(k, n)[1]}
+                rec = {"threshold": t, "condition": c, "margin_logit": name, "n_detected": n, "lost": k,
+                       "p_lost": k / n if n else float("nan"), "wilson_lo": wilson(k, n)[0], "wilson_hi": wilson(k, n)[1]}
                 tab.append(rec)
-                marja_rows.append(rec)
+                margin_rows.append(rec)
             X = [np.ones(det0.sum()), marg[det0], np.log2(diam[det0])]
-            names = ["intercept", "marja_logit", "log2_diametru"]
+            names = ["intercept", "margin_logit", "log2_diameter"]
             n_jl = int((lost & (juxta == 1)).sum())
             if has_juxta and n_jl >= 3 and int((lost & (juxta == 0)).sum()) >= 3:
                 X.append(juxta[det0])
@@ -96,37 +96,37 @@ def main():
             y = lost[det0].astype(float)
             if y.sum() >= 5:
                 b, se = logistic_cluster_robust(X, y, scan[det0])
-                model = {n: {"OR": float(math.exp(bb)), "IC95": [float(math.exp(bb - 1.96 * s)), float(math.exp(bb + 1.96 * s))]}
+                model = {n: {"OR": float(math.exp(bb)), "CI95": [float(math.exp(bb - 1.96 * s)), float(math.exp(bb + 1.96 * s))]}
                          for n, bb, s in zip(names, b, se) if n != "intercept"}
             else:
-                model = {"nota": f"prea putini pierduti ({int(y.sum())}) pentru model"}
+                model = {"note": f"too few lost nodules ({int(y.sum())}) for the model"}
             lost_m = marg[lost]
-            R["pierdere_vs_marja"][t][c] = {
-                "tabel": tab, "model_logistic_robust": model,
-                "pierduti_total": int(lost.sum()),
-                "pierduti_cu_marja_sub_1": int((lost_m < 1).sum()),
-                "pierduti_cu_scor_initial_peste_0.9": int((lost & (sc["original"] >= 0.9)).sum()),
-                "scor_initial_median_pierduti": float(np.median(sc["original"][lost])) if lost.any() else None,
-                "scor_initial_median_pastrati": float(np.median(sc["original"][det0 & ~lost]))}
-    write_csv(os.path.join(OUT, "a4_marja.csv"), marja_rows)
-    json.dump(R, open(os.path.join(OUT, "a4_scoruri.json"), "w"), indent=1)
+            R["loss_vs_margin"][t][c] = {
+                "table": tab, "model_logistic_robust": model,
+                "lost_total": int(lost.sum()),
+                "lost_with_margin_below_1": int((lost_m < 1).sum()),
+                "lost_with_score_initial_above_0.9": int((lost & (sc["original"] >= 0.9)).sum()),
+                "score_initial_median_lost": float(np.median(sc["original"][lost])) if lost.any() else None,
+                "score_initial_median_kept": float(np.median(sc["original"][det0 & ~lost]))}
+    write_csv(os.path.join(OUT, "a4_margin.csv"), margin_rows)
+    json.dump(R, open(os.path.join(OUT, "a4_scores.json"), "w"), indent=1)
 
     print("Score delta (dose - original), median [95% CI]:")
     for c in CONDS[1:]:
-        x = R["delta_scor"][c]
-        print(f"  {c}: " + " | ".join(f"{k} {v['mediana']:+.3f} [{v['IC95'][0]:+.3f}; {v['IC95'][1]:+.3f}]"
+        x = R["delta_score"][c]
+        print(f"  {c}: " + " | ".join(f"{k} {v['median']:+.3f} [{v['CI95'][0]:+.3f}; {v['CI95'][1]:+.3f}]"
                                        for k, v in x.items()))
     for t in thrs:
         print(f"\n[threshold {t}] P(lost) per logit margin to threshold (nodules detected on the original only):")
         for c in CONDS[1:]:
-            x = R["pierdere_vs_marja"][t][c]
-            print(f"  {c}: " + " | ".join(f"{r['marja_logit']}: {r['pierduti']}/{r['n_detectati']}" for r in x["tabel"]))
-            print(f"     lost {x['pierduti_total']}, of which with margin < 1: {x['pierduti_cu_marja_sub_1']}, "
-                  f"with initial score >= 0.9: {x['pierduti_cu_scor_initial_peste_0.9']}")
+            x = R["loss_vs_margin"][t][c]
+            print(f"  {c}: " + " | ".join(f"{r['margin_logit']}: {r['lost']}/{r['n_detected']}" for r in x["table"]))
+            print(f"     lost {x['lost_total']}, of which with margin < 1: {x['lost_with_margin_below_1']}, "
+                  f"with initial score >= 0.9: {x['lost_with_score_initial_above_0.9']}")
             mdl = x["model_logistic_robust"]
-            if "nota" not in mdl:
+            if "note" not in mdl:
                 print("     OR (95% CI, cluster-robust): " + ", ".join(
-                    f"{k} {v['OR']:.2f} [{v['IC95'][0]:.2f}-{v['IC95'][1]:.2f}]" for k, v in mdl.items()))
+                    f"{k} {v['OR']:.2f} [{v['CI95'][0]:.2f}-{v['CI95'][1]:.2f}]" for k, v in mdl.items()))
 
     try:
         import matplotlib
@@ -134,8 +134,8 @@ def main():
         import matplotlib.pyplot as plt
         fig, ax = plt.subplots(figsize=(5.6, 5.2))
         small = diam < 6
-        ax.scatter(sc["original"][~small], sc["doza_10"][~small], s=8, alpha=0.5, color="#2a78d6", label=">= 6 mm")
-        ax.scatter(sc["original"][small], sc["doza_10"][small], s=8, alpha=0.6, color="#eb6834", label="< 6 mm")
+        ax.scatter(sc["original"][~small], sc["dose_10"][~small], s=8, alpha=0.5, color="#2a78d6", label=">= 6 mm")
+        ax.scatter(sc["original"][small], sc["dose_10"][small], s=8, alpha=0.6, color="#eb6834", label="< 6 mm")
         t0 = thrs["fix"]["value"]
         ax.axvline(t0, color="#a3a29e", lw=1, ls="--")
         ax.axhline(t0, color="#a3a29e", lw=1, ls="--")
@@ -145,10 +145,10 @@ def main():
         ax.legend(frameon=False, loc="upper left")
         ax.spines[["top", "right"]].set_visible(False)
         fig.tight_layout()
-        fig.savefig(os.path.join(OUT, "a4_scor_original_vs_10.png"), dpi=150)
+        fig.savefig(os.path.join(OUT, "a4_score_original_vs_10.png"), dpi=150)
     except Exception as e:  # noqa: BLE001
         print(f"(figure skipped: {e})")
-    print(f"\nScris: {OUT}/a4_scoruri.json, a4_marja.csv, a4_scor_original_vs_10.png")
+    print(f"\nWritten: {OUT}/a4_scores.json, a4_margin.csv, a4_score_original_vs_10.png")
 
 
 if __name__ == "__main__":

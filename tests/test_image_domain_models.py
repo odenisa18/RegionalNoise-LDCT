@@ -23,7 +23,7 @@ for p in (SIM, P9, NM):
 
 def main():
     import torch
-    from image_domain_models import MODELE, genereaza_m1_m4
+    from image_domain_models import MODELS, generate_m1_m4
     from noise_simulator import NoiseSimulator, highpass, merge_config, robust_sigma, smooth_tissue_mask
     import pida_dicaugment as P
     cfgp = os.path.join(ROOT, "configs", "simulator_mayo_calibrated.json")
@@ -42,7 +42,7 @@ def main():
     vol = np.stack([sl + rng.normal(0, 12, sl.shape) * body for _ in range(Z)]).astype(np.float32)
     sinos, calib = sim.project_volume(vol, px, px, log=lambda *_: None)
     n_sim = sim.add_noise(vol, sinos, calib["I0"], 0.1, px, px, 1) - vol
-    noises, info = genereaza_m1_m4(sim, vol, 0.1, sinos, calib["I0"], px, px, 7)
+    noises, info = generate_m1_m4(sim, vol, 0.1, sinos, calib["I0"], px, px, 7)
     tis = np.broadcast_to(body & ~lungs, vol.shape)
     lu = np.broadcast_to(lungs, vol.shape)
     cal = sim.cfg["calibration"]
@@ -55,7 +55,7 @@ def main():
     r_sim = n_sim[lu].std() / n_sim[tis].std()
     print(f"  M5 (sinogram)  tissue robust {robust(n_sim):6.1f} | lung/tissue {r_sim:.3f}")
     rr, rob = {}, {}
-    for m in MODELE:
+    for m in MODELS:
         n = noises[m]
         rr[m] = n[lu].std() / n[tis].std()
         rob[m] = robust(n)

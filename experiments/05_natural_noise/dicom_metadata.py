@@ -5,7 +5,7 @@ The LUNA16 .mhd files do not keep the exposure parameters. The UID of each LUNA1
 SeriesInstanceUID, so for each scan ONE DICOM image is downloaded (middle slice, ~0.5 MB) through the public NBIA API
 and mAs, tube current, time, kVp, CTDIvol, kernel, manufacturer, model and slice thickness are read. Resumable, no GPU.
 
-  python dicom_metadata.py            -> $NOISE_STUDY_HOME/articol_zgomot/rezultate/pas5/metadate_dicom.json
+  python dicom_metadata.py            -> $NOISE_STUDY_HOME/project/results/step5/metadata_dicom.json
 """
 import argparse
 import json
@@ -19,10 +19,10 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 P3 = os.path.join(HERE, "..", "03_luna16_detection")
 sys.path.insert(0, P3)
-from common import ART  # noqa: E402
+from common import PROJECT  # noqa: E402
 
 API = "https://services.cancerimagingarchive.net/nbia-api/services/v1"
-TAGS = {  # cheie DICOM -> nume
+TAGS = {  # DICOM keyword -> field name
     "0008|0070": "manufacturer", "0008|1090": "model", "0018|0060": "kvp", "0018|1150": "exposure_time_ms",
     "0018|1151": "tube_current_ma", "0018|1152": "exposure_mas", "0018|9345": "ctdivol", "0018|1210": "kernel",
     "0018|0050": "slice_thickness_mm", "0018|1100": "recon_diameter_mm", "0018|0090": "data_collection_diameter_mm",
@@ -41,7 +41,7 @@ def fetch(url, tries=5, binary=False):
         except Exception as e:  # noqa: BLE001
             if t == tries - 1:
                 raise
-            print(f"   reincerc ({e})", flush=True)
+            print(f"   retry ({e})", flush=True)
             time.sleep(10 * (t + 1))
 
 
@@ -66,19 +66,19 @@ def read_tags(path):
     out["exposure_tag"] = out.pop("exposure_mas", None)
     if out.get("tube_current_ma") and out.get("exposure_time_ms"):
         out["exposure_mas"] = out["tube_current_ma"] * out["exposure_time_ms"] / 1000.0
-        out["exposure_mas_source"] = "curent x timp"
+        out["exposure_mas_source"] = "current x time"
     else:
         out["exposure_mas"] = out["exposure_tag"]
-        out["exposure_mas_source"] = "camp Exposure"
+        out["exposure_mas_source"] = "Exposure field"
     return out
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--lista", default=os.path.join(P3, "lista_descarcare_888.json"))
-    ap.add_argument("--out", default=f"{ART}/rezultate/pas5/metadate_dicom.json")
+    ap.add_argument("--scan-list", default=os.path.join(P3, "download_list_888.json"))
+    ap.add_argument("--out", default=f"{PROJECT}/results/step5/metadata_dicom.json")
     a = ap.parse_args()
-    uids = [s["uid"] for s in json.load(open(a.lista))["scans"]]
+    uids = [s["uid"] for s in json.load(open(a.scan_list))["scans"]]
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     meta = json.load(open(a.out)) if os.path.exists(a.out) else {}
     tmp = tempfile.mkdtemp(prefix="dicom_")

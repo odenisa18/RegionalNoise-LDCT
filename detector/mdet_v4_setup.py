@@ -108,7 +108,7 @@ def main():
         count = lambda us: (sum(u in pos for u in us), sum(u not in pos for u in us))
         rows.append([k, *count(train), *count(val), *count(test), len(removed)])
 
-    header = ["fold", "train_cu", "train_fara", "val_cu", "val_fara", "test_cu", "test_fara", "scoase_0332"]
+    header = ["fold", "train_with", "train_without", "val_with", "val_without", "test_with", "test_without", "removed_0332"]
     with open(f"{OUT}/summary.csv", "w", newline="") as fh:
         csv.writer(fh).writerows([header] + rows)
     print("\n" + "  ".join(f"{h:>11}" for h in header))

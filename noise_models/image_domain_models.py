@@ -37,9 +37,9 @@ for _p in (SIM_DIR, P9):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-MODELE = ("M1", "M2", "M3", "M4")
-# descriptions kept in Romanian, as stored in the result files: alb = white, harta locala = local map
-DESCRIERE = {"M1": "alb, stationar", "M2": "NPS, stationar", "M3": "alb, harta locala", "M4": "NPS, harta locala"}
+MODELS = ("M1", "M2", "M3", "M4")
+# descriptions kept in Romanian, as stored in the result files: white = white, local map = local map
+DESCRIPTION = {"M1": "white, stationary", "M2": "NPS, stationary", "M3": "white, local map", "M4": "NPS, local map"}
 
 
 def nps_shaping(sim, vol_hu, px, py):
@@ -76,7 +76,7 @@ def sd_map_batch(sim, hu, p, i0, px, py, frac_map=0.1):
     return sd
 
 
-def genereaza_m1_m4(sim, vol_hu, frac_tissue, sinos, i0, px, py, seed, modele=MODELE):
+def generate_m1_m4(sim, vol_hu, frac_tissue, sinos, i0, px, py, seed, models=MODELS):
     """Returns ({model: noise (Z,H,W) float32, correlated along z, NO floor}, info)."""
     import torch
     from noise_simulator import highpass, robust_sigma, smooth_tissue_mask
@@ -84,11 +84,11 @@ def genereaza_m1_m4(sim, vol_hu, frac_tissue, sinos, i0, px, py, seed, modele=MO
     Z, H, W = vol_hu.shape
     dev = sim.device
     shaping = nps_shaping(sim, vol_hu, px, py)
-    need_map = any(m in ("M3", "M4") for m in modele)
+    need_map = any(m in ("M3", "M4") for m in models)
     gen = torch.Generator(device=dev)
     gen.manual_seed(int(seed))
-    out = {m: np.empty((Z, H, W), dtype=np.float32) for m in modele}
-    scales = {m: np.full(Z, np.nan) for m in modele}
+    out = {m: np.empty((Z, H, W), dtype=np.float32) for m in models}
+    scales = {m: np.full(Z, np.nan) for m in models}
     bs = int(sim.cfg["slice_batch"])
     fac = float(cal.get("sigma_correction", 1.0)) * math.sqrt(1.0 / frac_tissue - 1.0)
     for z0 in range(0, Z, bs):
@@ -104,7 +104,7 @@ def genereaza_m1_m4(sim, vol_hu, frac_tissue, sinos, i0, px, py, seed, modele=MO
             ii = torch.from_numpy(np.asarray(i0[z0: z0 + b], dtype=np.float32)).to(dev)
             h = sd_map_batch(sim, hu, p, ii, px, py)
         fields = {"M1": w, "M2": wn, "M3": (w * h) if h is not None else None, "M4": (wn * h) if h is not None else None}
-        for m in modele:
+        for m in models:
             fld = fields[m]
             e_unit = robust_sigma(highpass(fld, cal["blur_sigma_px"]), mask, cal["min_pixels"])
             with np.errstate(divide="ignore", invalid="ignore"):
@@ -117,15 +117,15 @@ def genereaza_m1_m4(sim, vol_hu, frac_tissue, sinos, i0, px, py, seed, modele=MO
                 for j in np.where(np.isnan(sc))[0]:
                     out[m][z0 + j] = fld[j].cpu().numpy()
         del w, wn, h, fields
-    info = {"textura": "nps" if shaping is not None else "alb (prea putine ROI; M2=M1, M4=M3)"}
-    for m in modele:
+    info = {"texture": "nps" if shaping is not None else "white (too few ROIs; M2=M1, M4=M3)"}
+    for m in models:
         bad = ~np.isfinite(scales[m])
         if bad.all():
             raise RuntimeError("no slice had enough soft tissue")
         if bad.any():
             med = float(np.median(scales[m][~bad]))
             out[m][bad] *= med
-        info[f"sectiuni_fara_tesut_{m}"] = int(bad.sum())
+        info[f"slices_without_tissue_{m}"] = int(bad.sum())
         out[m] = sim._z_correlate(out[m])
     return out, info
 
@@ -147,11 +147,11 @@ def region_stats(noise, vol_hu, sim, region):
         return float(((x - x.mean()) ** 3).mean() / s ** 3) if s > 0 else float("nan")
     # the detector input (luna16_testing.py, ScaleIntensityRanged) is clipped to [-1024, 300] HU anyway: our -1024
     # floor is nearly redundant for the detector; the UPPER bound (300 HU) can saturate large noise in soft tissue.
-    return {"n_voxeli": int(m.sum()), "medie_inainte": float(u.mean()), "medie_dupa": float(c.mean()),
-            "sd_inainte": float(u.std()), "sd_dupa": float(c.std()), "asim_inainte": skew(u), "asim_dupa": skew(c),
-            "fractie_plafonata": float(np.mean(np.abs(c - u) > 0.5)),
-            "fractie_sub_-1024_detector": float(np.mean(img < -1024.0)),
-            "fractie_peste_300_detector": float(np.mean(img > 300.0))}
+    return {"n_voxels": int(m.sum()), "mean_before": float(u.mean()), "mean_after": float(c.mean()),
+            "sd_before": float(u.std()), "sd_after": float(c.std()), "asym_before": skew(u), "asym_after": skew(c),
+            "fraction_capped": float(np.mean(np.abs(c - u) > 0.5)),
+            "fraction_below_-1024_detector": float(np.mean(img < -1024.0)),
+            "fraction_above_300_detector": float(np.mean(img > 300.0))}
 
 
 def kernel_bone(meta, uid):

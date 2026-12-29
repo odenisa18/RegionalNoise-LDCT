@@ -1,0 +1,158 @@
+{
+ "checks": {
+  "without_overlaps": true,
+  "test_888_unique": true,
+  "val_internal_27_13": true,
+  "patient_0332": true,
+  "code_keys_correct": true
+ },
+ "keys_code_training": [
+  "training",
+  "val_internal"
+ ],
+ "keys_code_testing": [
+  "validation"
+ ],
+ "folds": [
+  {
+   "fold": 0,
+   "training": 759,
+   "val_internal": 40,
+   "test": 89,
+   "val_internal_with_nodules": 27,
+   "tr&val": 0,
+   "tr&test": 0,
+   "val&test": 0,
+   "0332_parts": [
+    "training"
+   ],
+   "0332_ok": true
+  },
+  {
+   "fold": 1,
+   "training": 759,
+   "val_internal": 40,
+   "test": 89,
+   "val_internal_with_nodules": 27,
+   "tr&val": 0,
+   "tr&test": 0,
+   "val&test": 0,
+   "0332_parts": [
+    "training"
+   ],
+   "0332_ok": true
+  },
+  {
+   "fold": 2,
+   "training": 758,
+   "val_internal": 40,
+   "test": 89,
+   "val_internal_with_nodules": 27,
+   "tr&val": 0,
+   "tr&test": 0,
+   "val&test": 0,
+   "0332_parts": [
+    "test"
+   ],
+   "0332_ok": true
+  },
+  {
+   "fold": 3,
+   "training": 759,
+   "val_internal": 40,
+   "test": 89,
+   "val_internal_with_nodules": 27,
+   "tr&val": 0,
+   "tr&test": 0,
+   "val&test": 0,
+   "0332_parts": [
+    "training"
+   ],
+   "0332_ok": true
+  },
+  {
+   "fold": 4,
+   "training": 759,
+   "val_internal": 40,
+   "test": 89,
+   "val_internal_with_nodules": 27,
+   "tr&val": 0,
+   "tr&test": 0,
+   "val&test": 0,
+   "0332_parts": [
+    "training"
+   ],
+   "0332_ok": true
+  },
+  {
+   "fold": 5,
+   "training": 759,
+   "val_internal": 40,
+   "test": 89,
+   "val_internal_with_nodules": 27,
+   "tr&val": 0,
+   "tr&test": 0,
+   "val&test": 0,
+   "0332_parts": [
+    "training"
+   ],
+   "0332_ok": true
+  },
+  {
+   "fold": 6,
+   "training": 758,
+   "val_internal": 40,
+   "test": 89,
+   "val_internal_with_nodules": 27,
+   "tr&val": 0,
+   "tr&test": 0,
+   "val&test": 0,
+   "0332_parts": [
+    "test"
+   ],
+   "0332_ok": true
+  },
+  {
+   "fold": 7,
+   "training": 759,
+   "val_internal": 40,
+   "test": 89,
+   "val_internal_with_nodules": 27,
+   "tr&val": 0,
+   "tr&test": 0,
+   "val&test": 0,
+   "0332_parts": [
+    "training"
+   ],
+   "0332_ok": true
+  },
+  {
+   "fold": 8,
+   "training": 760,
+   "val_internal": 40,
+   "test": 88,
+   "val_internal_with_nodules": 27,
+   "tr&val": 0,
+   "tr&test": 0,
+   "val&test": 0,
+   "0332_parts": [
+    "training"
+   ],
+   "0332_ok": true
+  },
+  {
+   "fold": 9,
+   "training": 760,
+   "val_internal": 40,
+   "test": 88,
+   "val_internal_with_nodules": 27,
+   "tr&val": 0,
+   "tr&test": 0,
+   "val&test": 0,
+   "0332_parts": [
+    "training"
+   ],
+   "0332_ok": true
+  }
+ ]
+}

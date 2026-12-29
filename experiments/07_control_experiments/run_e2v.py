@@ -14,8 +14,8 @@ Condition E2V_nps_d10 (10 %, all 888 scans, exactly the step-4 chain):
 Seed: stable(uid, "E2Vnps", round(f', 6)).
 
 Interpretation rule (fixed 9 Dec 2026, before running; same form as E2L, see PRESPECIFIED_RULES.md):
-  Delta_V = DeltaCPM(E2V - doza_10) in the <=150 HU stratum (a7_strata_experiments.py), R = Delta_V / Delta_E2,
-  Delta_E2 = -0.0306 (E2 NPS - doza_10, same stratum).
+  Delta_V = DeltaCPM(E2V - dose_10) in the <=150 HU stratum (a7_strata_experiments.py), R = Delta_V / Delta_E2,
+  Delta_E2 = -0.0306 (E2 NPS - dose_10, same stratum).
     - 95% CI contains 0              -> the variance map removes the difference (the problem is stationarity);
     - upper limit < 0 and R < 0.5    -> the map strongly reduces the difference, a smaller effect remains;
     - upper limit < 0 and R >= 0.5   -> even with the map the comparator does not reproduce the simulator;
@@ -23,7 +23,7 @@ Interpretation rule (fixed 9 Dec 2026, before running; same form as E2L, see PRE
   All 888 scans: descriptive.
 
   python run_e2v.py                    # GPU, ~8-10 h (one projection per scan)
-  python run_e2v.py --test-sintetic    # quick CPU test on a phantom (no data, no detector)
+  python run_e2v.py --test-synthetic    # quick CPU test on a phantom (no data, no detector)
 """
 import argparse
 import json
@@ -41,7 +41,7 @@ P2 = os.path.normpath(os.path.join(HERE, "..", "02_mayo_validation"))
 P6 = os.path.normpath(os.path.join(HERE, "..", "..", "evaluation"))  # noise_measurement.py
 F = 0.1
 COND, TAG = "E2V_nps_d10", "E2Vnps"
-COMPARE = [("doza_10", COND), ("original", COND), ("E2_nps_d10", COND), ("E1_sino_d10_s2", COND)]
+COMPARE = [("dose_10", COND), ("original", COND), ("E2_nps_d10", COND), ("E1_sino_d10_s2", COND)]
 
 
 def backproject_variance(fb, var_sino, H, W, px, py):
@@ -135,16 +135,16 @@ def noise_varmap(sim, vol_hu, frac_tissue, sinos, i0, px, py, seed, frac_map=F):
             if shaping is not None:
                 w = torch.fft.ifft2(torch.fft.fft2(w) * shaping[None]).real
             noise[z] = (w[0] * sd * med).cpu().numpy()
-    return sim._z_correlate(noise), {"sectiuni_fara_tesut": int(bad.sum()), "textura": "nps" if shaping is not None
-                                     else "alb (prea putine ROI)"}
+    return sim._z_correlate(noise), {"slices_without_tissue": int(bad.sum()), "texture": "nps" if shaping is not None
+                                     else "white (too few ROIs)"}
 
 
-def test_sintetic():
+def test_synthetic():
     """Elliptical phantom with lungs: E2V must put less noise in the lung than E2 (stationary) and be closer to our
     simulator. Functional check only; not a result."""
     sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "simulator")))
     from noise_simulator import NoiseSimulator, merge_config
-    cfgp = os.path.join(P2, "rezultate_mayo", "calibrare", "config_calibrat_mayo.json")
+    cfgp = os.path.join(P2, "results_mayo", "calibration", "config_calibrated_mayo.json")
     cfg = json.load(open(cfgp)) if os.path.exists(cfgp) else {}
     cfg.pop("_calibration_info", None)
     cfg.setdefault("geometry", {}).update({"n_views": 288, "n_det": 368})
@@ -183,16 +183,16 @@ def test_sintetic():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--folduri", type=int, nargs="+", default=list(range(10)))
+    ap.add_argument("--folds", type=int, nargs="+", default=list(range(10)))
     ap.add_argument("--bootstrap", type=int, default=2000)
     ap.add_argument("--device", default="cuda")
-    ap.add_argument("--test-sintetic", action="store_true")
+    ap.add_argument("--test-synthetic", action="store_true")
     a = ap.parse_args()
-    if a.test_sintetic:
-        sys.exit(0 if test_sintetic() else 1)
+    if a.test_synthetic:
+        sys.exit(0 if test_synthetic() else 1)
 
     sys.path.insert(0, P3)
-    from common import ART, CFG, CONFIG_ZGOMOT, ORIG, SIM_DIR, T, stable
+    from common import PROJECT, CFG, CONFIG_NOISE, ORIG, SIM_DIR, T, stable
     from run_experiments import frac_for, run, write_like
     import SimpleITK as sitk
     import torch
@@ -203,35 +203,35 @@ def main():
     from compare_with_mayo import masks
     from noise_measurement import measure_noise_hu
     from run_e5_e2l import region_sigma
-    PAS4, PAS5, PAS9 = f"{ART}/rezultate/pas4", f"{ART}/rezultate/pas5", f"{ART}/rezultate/pas9"
+    STEP4, STEP5, STEP9 = f"{PROJECT}/results/step4", f"{PROJECT}/results/step5", f"{PROJECT}/results/step9"
 
-    cfg = json.load(open(CONFIG_ZGOMOT))
+    cfg = json.load(open(CONFIG_NOISE))
     cfg.pop("_calibration_info", None)
     sim = NoiseSimulator(merge_config(cfg), device=a.device)
     floor = sim.cfg.get("output_floor_hu")
-    mz_p = os.path.join(PAS5, "zgomot_simulat_masurat.json")
+    mz_p = os.path.join(STEP5, "noise_simulated_measured.json")
     if not os.path.exists(mz_p):
-        sys.exit("missing zgomot_simulat_masurat.json (A5a)")
-    mz = json.load(open(mz_p))["scanari"]
-    meta = json.load(open(os.path.join(PAS5, "metadate_dicom.json")))
-    allscans = json.load(open(os.path.join(PAS4, "selectii", "toate_888.json")))["scans"]
+        sys.exit("missing noise_simulated_measured.json (A5a)")
+    mz = json.load(open(mz_p))["scans"]
+    meta = json.load(open(os.path.join(STEP5, "metadata_dicom.json")))
+    allscans = json.load(open(os.path.join(STEP4, "selections", "all_888.json")))["scans"]
     for s in allscans:
         s["fold"] = int(s["fold"])
     py = sys.executable
     t_all = time.time()
     c = COND
-    for k in a.folduri:
+    for k in a.folds:
         part = [s for s in allscans if s["fold"] == k]
         if not part:
             continue
-        if os.path.exists(os.path.join(PAS4, c, "detectie", f"result_fold{k}.csv")):
+        if os.path.exists(os.path.join(STEP4, c, "detection", f"result_fold{k}.csv")):
             print(f"== fold {k}: done", flush=True)
             continue
         t0 = time.time()
         print(f"\n== fold {k}: {len(part)} scans", flush=True)
-        nat, res = os.path.join(PAS4, c, "nativ"), os.path.join(PAS4, c, "resampled")
+        nat, res = os.path.join(STEP4, c, "native"), os.path.join(STEP4, c, "resampled")
         os.makedirs(nat, exist_ok=True)
-        info_p = os.path.join(PAS4, c, "generare_info.json")
+        info_p = os.path.join(STEP4, c, "generation_info.json")
         info = json.load(open(info_p)) if os.path.exists(info_p) else {}
         for i, s in enumerate(part, 1):
             uid = s["uid"]
@@ -257,8 +257,8 @@ def main():
             sl_s, st_s = region_sigma(n_sim, lung), region_sigma(n_sim, tissue)
             sl_v, st_v = region_sigma(n_v, lung), region_sigma(n_v, tissue)
             write_like(sim._finish(vol, n_v), ref, os.path.join(nat, uid + ".mhd"), sitk)
-            info[uid] = dict(vinfo, f_E2=fp, seed=int(seed), verificare_10_vs_a5a=chk,
-                             sigma_plaman_noi=sl_s, sigma_plaman_E2V=sl_v, sigma_tesut_noi=st_s, sigma_tesut_E2V=st_v)
+            info[uid] = dict(vinfo, f_E2=fp, seed=int(seed), check_10_vs_a5a=chk,
+                             sigma_lung_ours=sl_s, sigma_lung_E2V=sl_v, sigma_tissue_ours=st_s, sigma_tissue_E2V=st_v)
             rl = sl_v / sl_s if sl_s > 0 else float("nan")
             rt = st_v / st_s if st_s > 0 else float("nan")
             del vol, n_sim, n_v
@@ -270,10 +270,10 @@ def main():
                 and not os.path.exists(os.path.join(res, s["uid"], s["uid"] + ".nii.gz"))]
         if todo:
             os.makedirs(res, exist_ok=True)
-            lst = os.path.join(PAS4, c, "lista_reesantionare.json")
+            lst = os.path.join(STEP4, c, "list_resampling.json")
             json.dump({"training": [{"box": [], "image": f"{u}.mhd", "label": []} for u in todo], "validation": []},
                       open(lst, "w"), indent=1)
-            env = os.path.join(PAS4, c, "environment_prepare.json")
+            env = os.path.join(STEP4, c, "environment_prepare.json")
             json.dump({"orig_data_base_dir": nat + "/", "data_base_dir": res + "/", "data_list_file_path": lst},
                       open(env, "w"), indent=1)
             run([py, "luna16_prepare_images.py", "-e", env, "-c", CFG], cwd=T)
@@ -281,17 +281,17 @@ def main():
                 for ext in (".mhd", ".raw"):
                     if os.path.exists(os.path.join(nat, u + ext)):
                         os.remove(os.path.join(nat, u + ext))
-        sel_dir = os.path.join(PAS4, c, "selectii")
+        sel_dir = os.path.join(STEP4, c, "selections")
         os.makedirs(sel_dir, exist_ok=True)
         sel = os.path.join(sel_dir, f"fold{k}.json")
         json.dump({"scans": part}, open(sel, "w"))
-        run([py, os.path.join(P3, "detect.py"), "--selectie", sel, "--conditie", c, "--out", PAS4, "--bootstrap", "0"])
+        run([py, os.path.join(P3, "detect.py"), "--selection", sel, "--condition", c, "--out", STEP4, "--bootstrap", "0"])
         for s in part:
             shutil.rmtree(os.path.join(res, s["uid"]), ignore_errors=True)
-        print(f"== fold {k} terminat in {(time.time() - t0) / 60:.0f} min", flush=True)
-    if set(a.folduri) != set(range(10)):
+        print(f"== fold {k} finished in {(time.time() - t0) / 60:.0f} min", flush=True)
+    if set(a.folds) != set(range(10)):
         return
-    det = os.path.join(PAS4, c, "detectie")
+    det = os.path.join(STEP4, c, "detection")
     with open(os.path.join(det, "result_all.csv"), "w", newline="") as fo:
         first = True
         for kk in range(10):
@@ -302,28 +302,28 @@ def main():
             fo.writelines(lines if first else lines[1:])
             first = False
     open(os.path.join(det, "seriesuids.csv"), "w").write("\n".join(s["uid"] for s in allscans) + "\n")
-    inf = json.load(open(os.path.join(PAS4, c, "generare_info.json")))
-    v = np.array([x["verificare_10_vs_a5a"] for x in inf.values()], float)
-    rl = np.array([x["sigma_plaman_E2V"] / x["sigma_plaman_noi"] for x in inf.values()
-                   if x["sigma_plaman_noi"] and np.isfinite(x["sigma_plaman_noi"])], float)
-    rt = np.array([x["sigma_tesut_E2V"] / x["sigma_tesut_noi"] for x in inf.values()
-                   if x["sigma_tesut_noi"] and np.isfinite(x["sigma_tesut_noi"])], float)
+    inf = json.load(open(os.path.join(STEP4, c, "generation_info.json")))
+    v = np.array([x["check_10_vs_a5a"] for x in inf.values()], float)
+    rl = np.array([x["sigma_lung_E2V"] / x["sigma_lung_ours"] for x in inf.values()
+                   if x["sigma_lung_ours"] and np.isfinite(x["sigma_lung_ours"])], float)
+    rt = np.array([x["sigma_tissue_E2V"] / x["sigma_tissue_ours"] for x in inf.values()
+                   if x["sigma_tissue_ours"] and np.isfinite(x["sigma_tissue_ours"])], float)
     print(f"{c}: {len(inf)} scans | check 10 % / A5a median {np.nanmedian(v):.4f} (min {np.nanmin(v):.4f}, "
           f"max {np.nanmax(v):.4f}) | lung noise E2V/M5 median {np.nanmedian(rl):.3f} (p10-p90 "
           f"{np.nanpercentile(rl, 10):.3f}-{np.nanpercentile(rl, 90):.3f}) | tissue E2V/M5 {np.nanmedian(rt):.3f}",
           flush=True)
-    os.makedirs(PAS9, exist_ok=True)
-    full = os.path.join(PAS4, "selectii", "toate_888.json")
+    os.makedirs(STEP9, exist_ok=True)
+    full = os.path.join(STEP4, "selections", "all_888.json")
     for x in {y for p in COMPARE for y in p}:
-        if not os.path.exists(os.path.join(PAS9, x)):
-            os.symlink(os.path.join(PAS4, x), os.path.join(PAS9, x))
+        if not os.path.exists(os.path.join(STEP9, x)):
+            os.symlink(os.path.join(STEP4, x), os.path.join(STEP9, x))
     for A, B in COMPARE:
-        if not os.path.exists(os.path.join(PAS4, A, "detectie", "result_all.csv")):
+        if not os.path.exists(os.path.join(STEP4, A, "detection", "result_all.csv")):
             print(f"(missing {A}: comparison skipped)")
             continue
-        run([py, os.path.join(P3, "compare_conditions.py"), "--selectie", full, "--conditii", A, B, "--out", PAS9,
+        run([py, os.path.join(P3, "compare_conditions.py"), "--selection", full, "--conditions", A, B, "--out", STEP9,
              "--bootstrap", str(a.bootstrap)])
-    print(f"\nE2V DONE in {(time.time() - t_all) / 3600:.1f} h -> comparisons in {PAS9}")
+    print(f"\nE2V DONE in {(time.time() - t_all) / 3600:.1f} h -> comparisons in {STEP9}")
 
 
 if __name__ == "__main__":

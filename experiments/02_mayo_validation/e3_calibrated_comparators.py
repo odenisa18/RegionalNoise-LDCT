@@ -11,10 +11,10 @@ Rules (all methods treated alike):
 Reported on the 40 (median + bootstrap 95% CI over patients): tissue and lung noise error vs Mayo, Bland-Altman,
 radial and 2-D NPS, centre-edge profile, z-correlation, HU bias, size subgroups, uncalibrated comparators (gain 1),
 and "as in E2": comparators scaled per patient to the same tissue noise as our simulator.
-Outputs: rezultate_mayo/e3_comparatori/e3_rezumat.json, e3_pacienti.csv.
+Outputs: results_mayo/e3_comparators/e3_summary.json, e3_patients.csv.
 
-  python e3_calibrated_comparators.py --mayo $NOISE_STUDY_HOME/articol_zgomot/date/mayo_chest \
-      --config rezultate_mayo/calibrare/config_calibrat_mayo.json          # GPU, ~1 h
+  python e3_calibrated_comparators.py --mayo $NOISE_STUDY_HOME/project/data/mayo_chest \
+      --config results_mayo/calibration/config_calibrated_mayo.json          # GPU, ~1 h
 """
 import argparse
 import csv
@@ -31,7 +31,7 @@ from noise_simulator import NoiseSimulator, nps_rois, stable_seed
 KEYS = ["sigma_err_pct", "sigma_lung_err_pct", "fmed_err_pct", "fmean_err_pct", "fpeak_err_pct", "nps2d_corr",
         "profile_rms_pct", "anisotropy_err_pct", "edge_centre_err_pct", "zcorr_diff", "bias_diff_tissue_hu",
         "bias_diff_lung_hu"]
-METHODS = ["ours", "nps_calibrat", "white_calibrat", "nps_necalibrat", "white_necalibrat"]
+METHODS = ["ours", "nps_calibrated", "white_calibrated", "nps_uncalibrated", "white_uncalibrated"]
 
 
 def noises(p, sim):
@@ -81,13 +81,13 @@ def bland_altman(v):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--mayo", required=True)
-    ap.add_argument("--config", required=True, help="configuratia calibrata a simulatorului nostru")
-    ap.add_argument("--out", default="rezultate_mayo")
+    ap.add_argument("--config", required=True, help="the calibrated configuration of our simulator")
+    ap.add_argument("--out", default="results_mayo")
     ap.add_argument("--nz", type=int, default=48)
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--limit", type=int, default=0)
     a = ap.parse_args()
-    out = os.path.join(a.out, "e3_comparatori")
+    out = os.path.join(a.out, "e3_comparators")
     os.makedirs(out, exist_ok=True)
     cfg = json.load(open(a.config))
     cfg.pop("_calibration_info", None)
@@ -98,16 +98,16 @@ def main():
     t0 = time.time()
 
     # 1. calibration: ONE gain per comparator (tissue noise), on the 10 patients
-    ratios = {k: {"tesut": [], "plaman": []} for k in ("nps", "white")}
+    ratios = {k: {"tissue": [], "lung": []} for k in ("nps", "white")}
     for p in load_patients(a, calib_ids):
         D = noises(p, sim)
         for k in ("nps", "white"):
             mk = m_of(p, D[k])
-            ratios[k]["tesut"].append(p.m_mayo["sigma_tissue"] / mk["sigma_tissue"])
-            ratios[k]["plaman"].append(p.m_mayo["sigma_lung"] / mk["sigma_lung"])
+            ratios[k]["tissue"].append(p.m_mayo["sigma_tissue"] / mk["sigma_tissue"])
+            ratios[k]["lung"].append(p.m_mayo["sigma_lung"] / mk["sigma_lung"])
         p.sinos = None
-    gain = {k: float(np.nanmedian(ratios[k]["tesut"])) for k in ratios}
-    gain_lung = {k: float(np.nanmedian(ratios[k]["plaman"])) for k in ratios}
+    gain = {k: float(np.nanmedian(ratios[k]["tissue"])) for k in ratios}
+    gain_lung = {k: float(np.nanmedian(ratios[k]["lung"])) for k in ratios}
     print(f"gains (tissue, used): {gain} | gains that would match the lung (reported only): {gain_lung}",
           flush=True)
 
@@ -116,9 +116,9 @@ def main():
     for i, p in enumerate(load_patients(a, valid_ids), 1):
         D = noises(p, sim)
         ref2d = nps2d(p, p.D_mayo)
-        variants = {"ours": D["ours"], "nps_calibrat": gain["nps"] * D["nps"], "white_calibrat": gain["white"] * D["white"],
-                    "nps_necalibrat": D["nps"], "white_necalibrat": D["white"]}
-        r = {"patient": p.pid, "diametru_efectiv_mm": eff_diameter_mm(p)}
+        variants = {"ours": D["ours"], "nps_calibrated": gain["nps"] * D["nps"], "white_calibrated": gain["white"] * D["white"],
+                    "nps_uncalibrated": D["nps"], "white_uncalibrated": D["white"]}
+        r = {"patient": p.pid, "diameter_effective_mm": eff_diameter_mm(p)}
         mets = {}
         for name, Dv in variants.items():
             mets[name] = m_of(p, Dv)
@@ -129,47 +129,47 @@ def main():
         for k in ("nps", "white"):
             s = mo["sigma_tissue"] / m_of(p, D[k])["sigma_tissue"]
             mm = m_of(p, s * D[k])
-            r[f"{k}_ca_E2"] = {"plaman_fata_de_al_nostru_pct": 100 * (mm["sigma_lung"] / mo["sigma_lung"] - 1),
-                               "plaman_fata_de_mayo_pct": 100 * (mm["sigma_lung"] / p.m_mayo["sigma_lung"] - 1),
-                               "fmean_fata_de_al_nostru_pct": 100 * (mm["f_mean"] / mo["f_mean"] - 1),
-                               "fmean_fata_de_mayo_pct": 100 * (mm["f_mean"] / p.m_mayo["f_mean"] - 1),
-                               "margine_centru_fata_de_al_nostru_pct": 100 * (mm["edge_to_centre"] / mo["edge_to_centre"] - 1),
-                               "zcorr_minus_al_nostru": mm["z_corr_adjacent"] - mo["z_corr_adjacent"]}
-        r["ours_ca_E2"] = {"plaman_fata_de_mayo_pct": r["ours"]["sigma_lung_err_pct"],
-                           "fmean_fata_de_mayo_pct": r["ours"]["fmean_err_pct"]}
+            r[f"{k}_like_E2"] = {"lung_vs_ours_pct": 100 * (mm["sigma_lung"] / mo["sigma_lung"] - 1),
+                               "lung_vs_mayo_pct": 100 * (mm["sigma_lung"] / p.m_mayo["sigma_lung"] - 1),
+                               "fmean_vs_ours_pct": 100 * (mm["f_mean"] / mo["f_mean"] - 1),
+                               "fmean_vs_mayo_pct": 100 * (mm["f_mean"] / p.m_mayo["f_mean"] - 1),
+                               "edge_centre_vs_ours_pct": 100 * (mm["edge_to_centre"] / mo["edge_to_centre"] - 1),
+                               "zcorr_minus_ours": mm["z_corr_adjacent"] - mo["z_corr_adjacent"]}
+        r["ours_like_E2"] = {"lung_vs_mayo_pct": r["ours"]["sigma_lung_err_pct"],
+                           "fmean_vs_mayo_pct": r["ours"]["fmean_err_pct"]}
         rows.append(r)
         p.sinos = None
-        print(f"  [{i}/{len(valid_ids)}] {p.pid} (d_ef {r['diametru_efectiv_mm']:.0f} mm): ours tissue "
+        print(f"  [{i}/{len(valid_ids)}] {p.pid} (d_ef {r['diameter_effective_mm']:.0f} mm): ours tissue "
               f"{r['ours']['sigma_err_pct']:+.1f}% lung {r['ours']['sigma_lung_err_pct']:+.1f}% NPS2D "
-              f"{r['ours']['nps2d_corr']:.3f} | NPS cal. tissue {r['nps_calibrat']['sigma_err_pct']:+.1f}% lung "
-              f"{r['nps_calibrat']['sigma_lung_err_pct']:+.1f}% NPS2D {r['nps_calibrat']['nps2d_corr']:.3f} | white cal. "
-              f"lung {r['white_calibrat']['sigma_lung_err_pct']:+.1f}%", flush=True)
+              f"{r['ours']['nps2d_corr']:.3f} | NPS cal. tissue {r['nps_calibrated']['sigma_err_pct']:+.1f}% lung "
+              f"{r['nps_calibrated']['sigma_lung_err_pct']:+.1f}% NPS2D {r['nps_calibrated']['nps2d_corr']:.3f} | white cal. "
+              f"lung {r['white_calibrated']['sigma_lung_err_pct']:+.1f}%", flush=True)
 
-    dmed = float(np.median([r["diametru_efectiv_mm"] for r in rows]))
-    S = {"castig_tesut_folosit": gain, "castig_plaman_doar_raportat": gain_lung, "n_test": len(rows),
-         "grade_de_libertate": {"ours": "bowtie, TCM, zgomot electronic, domeniu log/counts, sigma_z, corectia de "
-                                         "frecventa NPS (calibrate pe aceiasi 10 pacienti)",
-                                "comparatori": "1 castig de amplitudine fiecare; textura NPS masurata din scanare (nps), "
-                                               "sigma_z ca la noi"},
-         "metode": {}, "bland_altman": {}, "subgrupuri_marime": {"prag_diametru_efectiv_mm": dmed}}
+    dmed = float(np.median([r["diameter_effective_mm"] for r in rows]))
+    S = {"gain_tissue_used": gain, "gain_lung_only_reported": gain_lung, "n_test": len(rows),
+         "degrees_of_freedom": {"ours": "bowtie, TCM, electronic noise, log/counts domain, sigma_z, correction of the "
+                                         "NPS frequency (calibrated on the same 10 patients)",
+                                "comparators": "one amplitude gain each; NPS texture measured from the scan (nps), "
+                                               "sigma_z as for ours"},
+         "methods": {}, "bland_altman": {}, "subgroups_size": {"threshold_diameter_effective_mm": dmed}}
     for meth in METHODS:
-        S["metode"][meth] = {k: {"mediana": float(np.nanmedian([r[meth][k] for r in rows])),
-                                 "IC95": boot_median([r[meth][k] for r in rows])} for k in KEYS}
-        S["bland_altman"][meth] = {"tesut": bland_altman([r[meth]["sigma_err_pct"] for r in rows]),
-                                   "plaman": bland_altman([r[meth]["sigma_lung_err_pct"] for r in rows])}
-        for gname, sel in (("mici", lambda r: r["diametru_efectiv_mm"] <= dmed),
-                           ("mari", lambda r: r["diametru_efectiv_mm"] > dmed)):
+        S["methods"][meth] = {k: {"median": float(np.nanmedian([r[meth][k] for r in rows])),
+                                 "CI95": boot_median([r[meth][k] for r in rows])} for k in KEYS}
+        S["bland_altman"][meth] = {"tissue": bland_altman([r[meth]["sigma_err_pct"] for r in rows]),
+                                   "lung": bland_altman([r[meth]["sigma_lung_err_pct"] for r in rows])}
+        for gname, sel in (("small", lambda r: r["diameter_effective_mm"] <= dmed),
+                           ("large", lambda r: r["diameter_effective_mm"] > dmed)):
             rs = [r for r in rows if sel(r)]
-            S["subgrupuri_marime"].setdefault(gname, {"n": len(rs)})[meth] = {
+            S["subgroups_size"].setdefault(gname, {"n": len(rs)})[meth] = {
                 k: float(np.nanmedian([r[meth][k] for r in rs])) for k in ("sigma_err_pct", "sigma_lung_err_pct",
                                                                            "fmean_err_pct", "nps2d_corr")}
     for k in ("nps", "white", "ours"):
-        keys = rows[0][f"{k}_ca_E2"].keys()
-        S[f"{k}_ca_E2"] = {x: {"mediana": float(np.nanmedian([r[f"{k}_ca_E2"][x] for r in rows])),
-                               "IC95": boot_median([r[f"{k}_ca_E2"][x] for r in rows])} for x in keys}
-    json.dump(S, open(os.path.join(out, "e3_rezumat.json"), "w"), indent=1)
-    with open(os.path.join(out, "e3_pacienti.csv"), "w", newline="") as fh:
-        flat = [{"patient": r["patient"], "diametru_efectiv_mm": r["diametru_efectiv_mm"],
+        keys = rows[0][f"{k}_like_E2"].keys()
+        S[f"{k}_like_E2"] = {x: {"median": float(np.nanmedian([r[f"{k}_like_E2"][x] for r in rows])),
+                               "CI95": boot_median([r[f"{k}_like_E2"][x] for r in rows])} for x in keys}
+    json.dump(S, open(os.path.join(out, "e3_summary.json"), "w"), indent=1)
+    with open(os.path.join(out, "e3_patients.csv"), "w", newline="") as fh:
+        flat = [{"patient": r["patient"], "diameter_effective_mm": r["diameter_effective_mm"],
                  **{f"{m}.{k}": v for m in r if isinstance(r[m], dict) for k, v in r[m].items()}} for r in rows]
         w = csv.DictWriter(fh, fieldnames=list(flat[0].keys()))
         w.writeheader()
@@ -178,25 +178,25 @@ def main():
     print(f"\nMedian over {len(rows)} test patients (error vs Mayo; nps2d_corr = correlation):")
     print(f"  {'':22s} " + " ".join(f"{m:>16s}" for m in METHODS))
     for k in KEYS:
-        print(f"  {k:22s} " + " ".join(f"{S['metode'][m][k]['mediana']:+16.3f}" for m in METHODS))
+        print(f"  {k:22s} " + " ".join(f"{S['methods'][m][k]['median']:+16.3f}" for m in METHODS))
     print("\nBland-Altman (bias; 95 % limits of agreement; fraction within +-10 %):")
     for m in METHODS:
-        for reg in ("tesut", "plaman"):
+        for reg in ("tissue", "lung"):
             b = S["bland_altman"][m][reg]
             print(f"  {m:16s} {reg:6s} {b['bias_pct']:+6.1f}%  [{b['loa95_pct'][0]:+6.1f}; {b['loa95_pct'][1]:+6.1f}]  "
                   f"{100 * b['in_10pct']:.0f}%")
     print(f"\nSize subgroups (threshold {dmed:.0f} mm), median lung error:")
-    for g in ("mici", "mari"):
-        x = S["subgrupuri_marime"][g]
+    for g in ("small", "large"):
+        x = S["subgroups_size"][g]
         print(f"  {g} (n={x['n']}): " + ", ".join(f"{m} {x[m]['sigma_lung_err_pct']:+.1f}%" for m in METHODS[:3]))
     for k in ("nps", "white"):
-        e = S[f"{k}_ca_E2"]
+        e = S[f"{k}_like_E2"]
         print(f"\nAs in E2 ({k}, same tissue noise as ours): lung vs ours "
-              f"{e['plaman_fata_de_al_nostru_pct']['mediana']:+.1f}% {e['plaman_fata_de_al_nostru_pct']['IC95']}, "
-              f"vs Mayo {e['plaman_fata_de_mayo_pct']['mediana']:+.1f}% (ours: "
-              f"{S['ours_ca_E2']['plaman_fata_de_mayo_pct']['mediana']:+.1f}%), f_mean vs Mayo "
-              f"{e['fmean_fata_de_mayo_pct']['mediana']:+.1f}% (ours {S['ours_ca_E2']['fmean_fata_de_mayo_pct']['mediana']:+.1f}%)")
-    print(f"\nGATA in {(time.time() - t0) / 60:.0f} min -> {out}")
+              f"{e['lung_vs_ours_pct']['median']:+.1f}% {e['lung_vs_ours_pct']['CI95']}, "
+              f"vs Mayo {e['lung_vs_mayo_pct']['median']:+.1f}% (ours: "
+              f"{S['ours_like_E2']['lung_vs_mayo_pct']['median']:+.1f}%), f_mean vs Mayo "
+              f"{e['fmean_vs_mayo_pct']['median']:+.1f}% (ours {S['ours_like_E2']['fmean_vs_mayo_pct']['median']:+.1f}%)")
+    print(f"\nDONE in {(time.time() - t0) / 60:.0f} min -> {out}")
 
 
 if __name__ == "__main__":

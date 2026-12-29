@@ -5,14 +5,14 @@ For ALL 1186 nodules: diameter, size group (3-<4, 4-<6, 6-<8, 8-<15, >=15 mm; cu
 categories assigned); maximum detector score within the nodule radius at the original and at 50/25/10 % (official
 LUNA16 rule); LOCATION: distance from the nodule to the lung wall, from a lung mask computed on the original CT
 ("juxtapleural" = centre-to-wall distance - radius <= 1 mm); fate (kept / lost / recovered / missed) at each dose and
-threshold (fixed 0.4263 and, if A3 ran, per_fold and intern_comun).
+threshold (fixed 0.4263 and, if A3 ran, per_fold and internal_pooled).
 For LOST (and recovered) nodules: the nearest candidate above threshold at low dose and its distance in radii
 (<= 1.5 radii suggests a localisation shift), and cropped images (48 mm, axial + coronal), original vs low dose; the
-low dose is REGENERATED with the step-4 seed (GPU; --fara-doza-mica skips it).
-Outputs in <rezultate/pas7/a1>: noduli_toate.csv, noduli_pierduti.csv, a1_rezumat.json, imagini/*.png.
+low dose is REGENERATED with the step-4 seed (GPU; --no-low-dose skips it).
+Outputs in <results/step7/a1>: nodules_all.csv, nodules_lost.csv, a1_summary.json, images/*.png.
 
-  python a1_lost_nodules.py --procese 8                    # tables + lung mask (CPU, ~1-2 h)
-  python a1_lost_nodules.py --imagini                      # + images of the lost nodules (GPU, ~1 h)
+  python a1_lost_nodules.py --processes 8                    # tables + lung mask (CPU, ~1-2 h)
+  python a1_lost_nodules.py --images                      # + images of the lost nodules (GPU, ~1 h)
 """
 import argparse
 import json
@@ -23,10 +23,10 @@ from multiprocessing import Pool
 
 import numpy as np
 
-from nodule_common import (CONDS, CONFIG_ZGOMOT, FRAC, ORIG, PAS7, SIM_DIR, load_annotations, load_candidates,
+from nodule_common import (CONDS, CONFIG_NOISE, FRAC, ORIG, STEP7, SIM_DIR, load_annotations, load_candidates,
                         load_scans, load_thresholds, nodule_table, per_scan_all, read_csv, stable, thr_for, write_csv)
 
-OUT = os.path.join(PAS7, "a1")
+OUT = os.path.join(STEP7, "a1")
 JUXTA_MM = 1.0
 
 
@@ -55,7 +55,7 @@ def lung_wall_distance(uid, nodules):
     edt = ndi.distance_transform_edt(mask, sampling=(sz, sy, sx))
     out = []
     for (x, y, z, d) in nodules:
-        ci = img.TransformPhysicalPointToContinuousIndex((x, y, z))  # (i, j, k) = (x, y, z) in voxeli nativi
+        ci = img.TransformPhysicalPointToContinuousIndex((x, y, z))  # (i, j, k) = (x, y, z) in native voxels
         k, j, i = int(round(ci[2])), int(round(ci[1] / 2)), int(round(ci[0] / 2))
         inside = 0 <= k < edt.shape[0] and 0 <= j < edt.shape[1] and 0 <= i < edt.shape[2]
         dc = float(edt[k, j, i]) if inside else 0.0
@@ -88,13 +88,13 @@ def make_images(rows_lost, ann_cands, args):
     import matplotlib.pyplot as plt
     from matplotlib.patches import Circle
     sim = None
-    if not args.fara_doza_mica:
+    if not args.no_low_dose:
         sys.path.insert(0, SIM_DIR)
         from noise_simulator import NoiseSimulator, merge_config
-        cfg = json.load(open(CONFIG_ZGOMOT))
+        cfg = json.load(open(CONFIG_NOISE))
         cfg.pop("_calibration_info", None)
         sim = NoiseSimulator(merge_config(cfg), device=args.device)
-    img_dir = os.path.join(OUT, "imagini")
+    img_dir = os.path.join(OUT, "images")
     os.makedirs(img_dir, exist_ok=True)
     by_scan = {}
     for r in rows_lost:
@@ -106,7 +106,7 @@ def make_images(rows_lost, ann_cands, args):
         noisy = {}
         if sim is not None:
             sinos, calib = sim.project_volume(vol, sx, sy, log=lambda *_: None)
-            for c in sorted({r["conditie"] for r in rs}):
+            for c in sorted({r["condition"] for r in rs}):
                 f = FRAC[c]
                 noisy[c] = sim.add_noise(vol, sinos, calib["I0"], f, sx, sy, stable(uid, "pas3", f))
             del sinos
@@ -115,7 +115,7 @@ def make_images(rows_lost, ann_cands, args):
             i, j, k = int(round(ci[0])), int(round(ci[1])), int(round(ci[2]))
             half = int(round(24.0 / sx))
             halfz = int(round(24.0 / sz))
-            vols = [("original", vol)] + ([(r["conditie"], noisy[r["conditie"]])] if r["conditie"] in noisy else [])
+            vols = [("original", vol)] + ([(r["condition"], noisy[r["condition"]])] if r["condition"] in noisy else [])
             fig, ax = plt.subplots(2, len(vols), figsize=(3.2 * len(vols), 6.4), squeeze=False)
             for col, (name, v) in enumerate(vols):
                 ax_ = v[k, max(0, j - half): j + half, max(0, i - half): i + half]
@@ -125,14 +125,14 @@ def make_images(rows_lost, ann_cands, args):
                                             color="#eb6834", lw=1))
                 ax[1, col].imshow(co, cmap="gray", vmin=-1000, vmax=400, aspect=sz / sx)
                 sc = r["score_original"] if name == "original" else r[f"score_{name}"]
-                ax[0, col].set_title(f"{name}: scor {sc:.2f}", fontsize=9)
+                ax[0, col].set_title(f"{name}: score {sc:.2f}", fontsize=9)
                 for a_ in ax[:, col]:
                     a_.set_xticks([])
                     a_.set_yticks([])
-            fig.suptitle(f"{uid[-10:]} nodule {r['nodule']} | {r['diameter_mm']:.1f} mm | {r['prag_variant']} "
-                         f"{r['statut']} at {r['conditie']} | wall {r['dist_wall_mm']:.1f} mm", fontsize=9)
+            fig.suptitle(f"{uid[-10:]} nodule {r['nodule']} | {r['diameter_mm']:.1f} mm | {r['threshold_variant']} "
+                         f"{r['status']} at {r['condition']} | wall {r['dist_wall_mm']:.1f} mm", fontsize=9)
             fig.tight_layout()
-            fn = f"{r['statut']}_{r['conditie']}_{r['prag_variant']}_{r['diameter_mm']:05.1f}mm_{uid[-10:]}_n{r['nodule']}.png"
+            fn = f"{r['status']}_{r['condition']}_{r['threshold_variant']}_{r['diameter_mm']:05.1f}mm_{uid[-10:]}_n{r['nodule']}.png"
             fig.savefig(os.path.join(img_dir, fn), dpi=110)
             plt.close(fig)
         print(f"  images [{n_s}/{len(by_scan)}] {uid[-12:]}: {len(rs)} nodules", flush=True)
@@ -143,9 +143,9 @@ def make_images(rows_lost, ann_cands, args):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--procese", type=int, default=8, help="CPU processes for the lung mask")
-    ap.add_argument("--imagini", action="store_true", help="also make the images of lost/recovered nodules")
-    ap.add_argument("--fara-doza-mica", action="store_true", help="images of the original only (no GPU)")
+    ap.add_argument("--processes", type=int, default=8, help="CPU processes for the lung mask")
+    ap.add_argument("--images", action="store_true", help="also make the images of lost/recovered nodules")
+    ap.add_argument("--no-low-dose", action="store_true", help="images of the original only (no GPU)")
     ap.add_argument("--device", default="cuda")
     args = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
@@ -159,12 +159,12 @@ def main():
     print(f"{len(series)} scans, {len(rows)} nodules; thresholds: {', '.join(thrs)}", flush=True)
 
     # location: distance to the lung wall (resumable cache)
-    cache_p = os.path.join(OUT, "perete_plaman.json")
+    cache_p = os.path.join(OUT, "wall_lung.json")
     cache = json.load(open(cache_p)) if os.path.exists(cache_p) else {}
     todo = [s for s in series if ann.get(s) and s not in cache]
     if todo:
-        print(f"lung mask on {len(todo)} scans with nodules ({args.procese} processes)...", flush=True)
-        with Pool(args.procese) as pool:
+        print(f"lung mask on {len(todo)} scans with nodules ({args.processes} processes)...", flush=True)
+        with Pool(args.processes) as pool:
             for n, (uid, res) in enumerate(pool.imap_unordered(_worker, [(s, ann[s]) for s in todo]), 1):
                 cache[uid] = res
                 if n % 25 == 0 or n == len(todo):
@@ -202,57 +202,57 @@ def main():
                                                 r["coordZ"], t)
                     rad = r["diameter_mm"] / 2
                     lr = dict(r)
-                    lr.update({"conditie": c, "prag_variant": tname, "statut": st, "prag": t,
+                    lr.update({"condition": c, "threshold_variant": tname, "status": st, "threshold": t,
                                "nearest_cand_above_thr_mm": dist, "nearest_cand_score": p,
                                "nearest_in_radii": dist / rad if math.isfinite(dist) else float("nan"),
-                               "posibila_deplasare": int(st == "lost" and math.isfinite(dist) and dist / rad <= 1.5),
+                               "possible_shift": int(st == "lost" and math.isfinite(dist) and dist / rad <= 1.5),
                                "delta_score": r[f"score_{c}"] - r["score_original"]})
                     lost_rows.append(lr)
                     if st == "lost":
                         lost_d.append(lr)
             big = [x for x in lost_d if x["diameter_mm"] >= 10]
             summary[tname][c] = {
-                "soarta": fate, "pierduti_sub_6mm": sum(1 for x in lost_d if x["diameter_mm"] < 6),
-                "pierduti_peste_10mm": len(big),
-                "pierduti_peste_10mm_posibila_deplasare": sum(x["posibila_deplasare"] for x in big),
-                "pierduti_juxtapleurali": sum(1 for x in lost_d if x.get("juxtapleural") == 1),
-                "pierduti_posibila_deplasare_total": sum(x["posibila_deplasare"] for x in lost_d),
-                "diametru_median_pierduti": float(np.median([x["diameter_mm"] for x in lost_d])) if lost_d else None,
-                "pierduti_pe_grupe": {b: sum(1 for x in lost_d if x["size_bin"] == b)
+                "fate": fate, "lost_below_6mm": sum(1 for x in lost_d if x["diameter_mm"] < 6),
+                "lost_above_10mm": len(big),
+                "lost_above_10mm_possible_shift": sum(x["possible_shift"] for x in big),
+                "lost_juxtapleural": sum(1 for x in lost_d if x.get("juxtapleural") == 1),
+                "lost_possible_shift_total": sum(x["possible_shift"] for x in lost_d),
+                "diameter_median_lost": float(np.median([x["diameter_mm"] for x in lost_d])) if lost_d else None,
+                "lost_per_groups": {b: sum(1 for x in lost_d if x["size_bin"] == b)
                                       for b in sorted({r["size_bin"] for r in rows})}}
-    write_csv(os.path.join(OUT, "noduli_toate.csv"), rows)
-    cols = ["conditie", "prag_variant", "statut", "seriesuid", "nodule", "fold", "diameter_mm", "size_bin",
-            "dist_wall_mm", "juxtapleural", "score_original", "score_doza_50", "score_doza_25", "score_doza_10",
-            "delta_score", "prag", "nearest_cand_above_thr_mm", "nearest_in_radii", "nearest_cand_score",
-            "posibila_deplasare", "coordX", "coordY", "coordZ"]
-    lost_rows.sort(key=lambda x: (x["prag_variant"], x["conditie"], x["statut"], -x["diameter_mm"]))
-    write_csv(os.path.join(OUT, "noduli_pierduti.csv"), lost_rows, cols)
+    write_csv(os.path.join(OUT, "nodules_all.csv"), rows)
+    cols = ["condition", "threshold_variant", "status", "seriesuid", "nodule", "fold", "diameter_mm", "size_bin",
+            "dist_wall_mm", "juxtapleural", "score_original", "score_dose_50", "score_dose_25", "score_dose_10",
+            "delta_score", "threshold", "nearest_cand_above_thr_mm", "nearest_in_radii", "nearest_cand_score",
+            "possible_shift", "coordX", "coordY", "coordZ"]
+    lost_rows.sort(key=lambda x: (x["threshold_variant"], x["condition"], x["status"], -x["diameter_mm"]))
+    write_csv(os.path.join(OUT, "nodules_lost.csv"), lost_rows, cols)
     jx = [r for r in rows if r["juxtapleural"] != ""]
-    summary["localizare"] = {"noduli_cu_masca": len(jx), "juxtapleurali": sum(r["juxtapleural"] for r in jx),
-                             "criteriu": f"distanta centru-perete - raza <= {JUXTA_MM} mm (masca automata, de verificat vizual pe un esantion)"}
-    json.dump(summary, open(os.path.join(OUT, "a1_rezumat.json"), "w"), indent=1)
+    summary["location"] = {"nodules_with_mask": len(jx), "juxtapleural": sum(r["juxtapleural"] for r in jx),
+                             "criterion": f"centre-to-wall distance - radius <= {JUXTA_MM} mm (automatic mask, to be checked visually on a sample)"}
+    json.dump(summary, open(os.path.join(OUT, "a1_summary.json"), "w"), indent=1)
 
-    print(f"\nLocation: {summary['localizare']['juxtapleurali']} of {len(jx)} nodules touch the lung wall")
+    print(f"\nLocation: {summary['location']['juxtapleural']} of {len(jx)} nodules touch the lung wall")
     for tname in thrs:
         print(f"[threshold {tname}]")
         for c in CONDS[1:]:
             s = summary[tname][c]
-            f = s["soarta"]
-            print(f"  {c}: lost {f['lost']} (under 6 mm {s['pierduti_sub_6mm']}, >=10 mm {s['pierduti_peste_10mm']}"
-                  f" of which possible shift {s['pierduti_peste_10mm_posibila_deplasare']}, juxtapleural "
-                  f"{s['pierduti_juxtapleurali']}), recovered {f['recovered']}")
-    print(f"Written: {OUT}/noduli_toate.csv, noduli_pierduti.csv, a1_rezumat.json")
+            f = s["fate"]
+            print(f"  {c}: lost {f['lost']} (under 6 mm {s['lost_below_6mm']}, >=10 mm {s['lost_above_10mm']}"
+                  f" of which possible shift {s['lost_above_10mm_possible_shift']}, juxtapleural "
+                  f"{s['lost_juxtapleural']}), recovered {f['recovered']}")
+    print(f"Written: {OUT}/nodules_all.csv, nodules_lost.csv, a1_summary.json")
 
-    if args.imagini:
-        sel = [r for r in lost_rows if r["prag_variant"] in ("fix", "per_fold")]
+    if args.images:
+        sel = [r for r in lost_rows if r["threshold_variant"] in ("fix", "per_fold")]
         uniq = {}
         for r in sel:  # one image per (nodule, dose, status); per_fold preferred if present
-            key = (r["seriesuid"], r["nodule"], r["conditie"], r["statut"])
-            if key not in uniq or r["prag_variant"] == "per_fold":
+            key = (r["seriesuid"], r["nodule"], r["condition"], r["status"])
+            if key not in uniq or r["threshold_variant"] == "per_fold":
                 uniq[key] = r
         print(f"\nimages for {len(uniq)} lost/recovered nodules...", flush=True)
         make_images(list(uniq.values()), cands, args)
-        print(f"Images: {OUT}/imagini/")
+        print(f"Images: {OUT}/images/")
 
 
 if __name__ == "__main__":

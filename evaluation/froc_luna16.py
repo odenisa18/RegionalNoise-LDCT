@@ -20,7 +20,7 @@ Annotations:              seriesuid,coordX,coordY,coordZ,diameter_mm
 
 Usage:
   python froc_luna16.py --annotations annotations.csv --excluded annotations_excluded.csv \
-      --candidates detections_luna16.csv --seriesuids scans_test.txt --out_dir out/ [--bootstrap 1000]
+      --candidates detections_luna16.csv --seriesuids scans_test.txt --out-dir out/ [--bootstrap 1000]
 
 `--seriesuids` = file with one seriesuid per line = ALL evaluated scans (including those without nodules).
 Without it, the scans listed in annotations.csv are used (the negatives are then NOT counted).
@@ -147,7 +147,7 @@ def main():
     ap.add_argument("--excluded", required=True)
     ap.add_argument("--candidates", required=True)
     ap.add_argument("--seriesuids", default=None)
-    ap.add_argument("--out_dir", required=True)
+    ap.add_argument("--out-dir", required=True)
     ap.add_argument("--bootstrap", type=int, default=1000)
     a = ap.parse_args()
 

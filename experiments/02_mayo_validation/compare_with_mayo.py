@@ -8,7 +8,7 @@ We run OUR simulator on the full-dose image at f = 0.1 and compare  D_ours = our
 
 Patients are split ONCE, deterministically (sorted IDs): every 5th -> calibration (10), the rest -> validation (40).
 
-  --mode calibrare : on the calibration patients, with the production setting (noise texture copied from each
+  --mode calibration : on the calibration patients, with the production setting (noise texture copied from each
                      scan, filter "scan"), in three stages (v2):
                        A. bowtie x angular tube-current modulation: NPS frequencies, centre-to-edge profile shape,
                           noise anisotropy (Mayo's tool uses the recorded per-view mA, Moen et al. 2021);
@@ -16,9 +16,9 @@ Patients are split ONCE, deterministically (sorted IDs): every 5th -> calibratio
                           10 % is electronic (Moen et al. 2021: +16.1 % over quantum-only on Mayo chest);
                        C. noise in the line integrals (Yu 2012) or in the counts (Zeng 2015);
                      then the slice-to-slice correlation.
-                     Optional --grila-filtre also scores the analytic filters (information only).
-                     Writes  calibrare/config_calibrat_mayo.json  and  calibrare/grila_calibrare.csv
-  --mode validare  : on the held-out patients, with the calibrated config, the 3 checks of the plan:
+                     Optional --filter-grid also scores the analytic filters (information only).
+                     Writes  calibration/config_calibrated_mayo.json  and  calibration/grid_calibration.csv
+  --mode validation  : on the held-out patients, with the calibrated config, the 3 checks of the plan:
                        1. noise level  (sigma in soft tissue)               pass: |median signed error| <= 10 %
                        2. texture      (NPS f_med and f_mean, TG-233 ROIs)  pass: |median signed error| <= 5 %
                        3. brightness   (mean HU shift, tissue and lung)     pass: |median difference| <= 5 HU
@@ -32,9 +32,9 @@ Patients are split ONCE, deterministically (sorted IDs): every 5th -> calibratio
 A central block of contiguous slices per patient is used (default 48).
 
 Usage (GPU):
-  CUDA_VISIBLE_DEVICES=2 python compare_with_mayo.py --mode calibrare --mayo <date/mayo_chest> --out rezultate_mayo
-  CUDA_VISIBLE_DEVICES=2 python compare_with_mayo.py --mode validare  --mayo <date/mayo_chest> --out rezultate_mayo \
-        --config rezultate_mayo/calibrare/config_calibrat_mayo.json
+  CUDA_VISIBLE_DEVICES=2 python compare_with_mayo.py --mode calibration --mayo <data/mayo_chest> --out results_mayo
+  CUDA_VISIBLE_DEVICES=2 python compare_with_mayo.py --mode validation  --mayo <data/mayo_chest> --out results_mayo \
+        --config results_mayo/calibration/config_calibrated_mayo.json
 """
 import argparse
 import csv
@@ -62,7 +62,7 @@ TAGS = {"kernel": "0018|1210", "slice_thickness_mm": "0018|0050", "kvp": "0018|0
 BOWTIE_GRID = [1.5, 3.0, 4.5, 6.0, 8.0]
 TCM_GRID = [0.0, 0.25, 0.5, 0.75]  # angular tube-current modulation strength (0.5 = mA ~ sqrt(attenuation))
 SE2_GRID = [1.0, 3.0, 10.0, 30.0, 100.0, 300.0, 1000.0, 3000.0, 10000.0, 30000.0, 100000.0]  # counts^2
-PRODUCTION_FILTER = "scan"  # noise texture copied from each scan (see simulator_zgomot.NoiseSimulator.fit_texture)
+PRODUCTION_FILTER = "scan"  # noise texture copied from each scan (see noise_simulator.NoiseSimulator.fit_texture)
 FIXED_FILTERS = [("ramp_boost", 4.0), ("ramp_boost", 2.0), ("ramp_boost", 1.0), ("ramp", 1.0), ("shepp", 1.0), ("hamming", 1.0), ("hann", 1.0), ("hann", 0.8), ("cosine", 1.0)]
 DOSE_MAYO = 0.1
 
@@ -238,7 +238,7 @@ def load_patients(a, ids):
 
 # ------------------------------------------------------------------------------------------------
 def run_calibration(a, base_cfg, ids):
-    out = os.path.join(a.out, "calibrare")
+    out = os.path.join(a.out, "calibration")
     os.makedirs(out, exist_ok=True)
     print(f"Calibration patients ({len(ids)}): {ids}")
     pts = load_patients(a, ids)
@@ -309,7 +309,7 @@ def run_calibration(a, base_cfg, ids):
             r["score"] = (abs(r["fmed_err_pct"]) / 5.0 + abs(r["fmean_err_pct"]) / 5.0 + r["profile_rms_pct"] / 10.0
                           + abs(r["anisotropy_err_pct"]) / 10.0)
             rows.append(r)
-    if a.grila_filtre:  # information only: fixed analytic filters instead of the texture copied from the scan
+    if a.filter_grid:  # information only: fixed analytic filters instead of the texture copied from the scan
         for f, c in FIXED_FILTERS:
             r = evaluate("A-fixed-filter", {"filter": f, "cutoff": c, "bowtie_strength": 4.5}, f"F{f}{c}")
             r["score"] = float("nan")
@@ -389,23 +389,23 @@ def run_calibration(a, base_cfg, ids):
                 "C: log vs counts domain by noise level + brightness, log kept unless counts is >10 % better; "
                 "z sigma reproduces the median adjacent-slice correlation of the Mayo noise",
     }
-    with open(os.path.join(out, "config_calibrat_mayo.json"), "w") as fh:
+    with open(os.path.join(out, "config_calibrated_mayo.json"), "w") as fh:
         json.dump(cfg, fh, indent=1)
     keys = []
     for r in rows:
         keys += [k for k in r if k not in keys]
-    with open(os.path.join(out, "grila_calibrare.csv"), "w", newline="") as fh:
+    with open(os.path.join(out, "grid_calibration.csv"), "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=keys)
         w.writeheader()
         w.writerows(rows)
     print(f"\nChosen: filter {PRODUCTION_FILTER}, bowtie {cfg['bowtie_strength']}, tcm {cfg['tcm_strength']}, "
           f"electronic noise {cfg['electronic_noise_var']:g}, domain {domain}, sigma_correction {sigma_correction}, "
           f"z sigma {cfg['z_noise_sigma_slices']} (Mayo z-corr {zt:.2f})")
-    print(f"Config: {os.path.join(out, 'config_calibrat_mayo.json')}")
+    print(f"Config: {os.path.join(out, 'config_calibrated_mayo.json')}")
 
 
 def run_validation(a, cfg, ids):
-    out = os.path.join(a.out, "validare")
+    out = os.path.join(a.out, "validation")
     os.makedirs(out, exist_ok=True)
     sim = NoiseSimulator(cfg, device=a.device)
     print(f"Validation patients ({len(ids)}); filter {cfg['filter']['name']}, bowtie {cfg['bowtie_strength']}, "
@@ -437,7 +437,7 @@ def run_validation(a, cfg, ids):
                             "fmed_mayo": p.m_mayo["f_med"], "fmed_sim": mo["f_med"]})
             nps[k].append(mo["nps"])
             per[k] = {"metrics": strip(mo), "compare": c}
-        with open(os.path.join(out, f"metrici_{pid}.json"), "w") as fh:
+        with open(os.path.join(out, f"metrics_{pid}.json"), "w") as fh:
             json.dump(per, fh, indent=1, default=float)
         c = rows["ours"][-1]
         print(f"  [{i}/{len(ids)}] {pid}: sigma {c['sigma_err_pct']:+.1f}% | f_med {c['fmed_err_pct']:+.1f}% | "
@@ -451,7 +451,7 @@ def run_validation(a, cfg, ids):
         sys.exit("no validation patient could be processed")
     summary = {"version": SIMULATOR_VERSION, "n_patients": len(rows["ours"]), "config": cfg}
     for k in methods:
-        with open(os.path.join(out, f"validare_{k}.csv"), "w", newline="") as fh:
+        with open(os.path.join(out, f"validation_{k}.csv"), "w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=list(rows[k][0].keys()))
             w.writeheader()
             w.writerows(rows[k])
@@ -464,7 +464,7 @@ def run_validation(a, cfg, ids):
         "2_texture_fmed_and_fmean_median_abs_err_le_5pct": abs(med["fmed_err_pct"]) <= 5.0 and abs(med["fmean_err_pct"]) <= 5.0,
         "3_brightness_median_abs_bias_le_5HU": abs(med["bias_diff_tissue_hu"]) <= 5.0 and abs(med["bias_diff_lung_hu"]) <= 5.0,
     }
-    with open(os.path.join(out, "rezumat_validare.json"), "w") as fh:
+    with open(os.path.join(out, "summary_validation.json"), "w") as fh:
         json.dump(summary, fh, indent=1)
     print(f"\nMedian over {len(rows['ours'])} held-out patients:")
     print(f"  {'':24s} {'ours':>8s} {'img-dom':>8s} {'white':>8s}")
@@ -511,7 +511,7 @@ def make_figures(out, rows, nps, f, p, sim):
     for x in ax:
         x.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
-    fig.savefig(os.path.join(out, "validare_mayo.png"), dpi=150)
+    fig.savefig(os.path.join(out, "validation_mayo.png"), dpi=150)
     plt.close(fig)
 
     z = p.full.shape[0] // 2
@@ -531,21 +531,21 @@ def make_figures(out, rows, nps, f, p, sim):
     fig.text(0.005, 0.27, "soft-tissue window", rotation=90, va="center")
     fig.suptitle(f"Patient {p.pid}: simulated doses vs Mayo 10 %", fontsize=13)
     fig.tight_layout(rect=(0.015, 0, 1, 1))
-    fig.savefig(os.path.join(out, f"exemplu_doze_{p.pid}.png"), dpi=120)
+    fig.savefig(os.path.join(out, f"example_doses_{p.pid}.png"), dpi=120)
     plt.close(fig)
-    print(f"Figures: {out}/validare_mayo.png, {out}/exemplu_doze_{p.pid}.png")
+    print(f"Figures: {out}/validation_mayo.png, {out}/example_doses_{p.pid}.png")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--mode", choices=["calibrare", "validare"], required=True)
+    ap.add_argument("--mode", choices=["calibration", "validation"], required=True)
     ap.add_argument("--mayo", required=True, help="folder produced by download_mayo.py")
-    ap.add_argument("--out", default="rezultate_mayo")
+    ap.add_argument("--out", default="results_mayo")
     ap.add_argument("--config", help="JSON config (validation: the calibrated one)")
     ap.add_argument("--nz", type=int, default=48, help="contiguous central slices per patient")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--limit", type=int, default=0, help="only the first N patients of the set (quick test)")
-    ap.add_argument("--grila-filtre", action="store_true", help="calibration: also score fixed filters (slower)")
+    ap.add_argument("--filter-grid", action="store_true", help="calibration: also score fixed filters (slower)")
     a = ap.parse_args()
 
     base = json.load(open(a.config)) if a.config else None
@@ -557,11 +557,11 @@ def main():
     if a.limit:
         calib_ids, valid_ids = calib_ids[: a.limit], valid_ids[: a.limit]
     os.makedirs(a.out, exist_ok=True)
-    with open(os.path.join(a.out, "impartire_pacienti.json"), "w") as fh:
+    with open(os.path.join(a.out, "split_patients.json"), "w") as fh:
         json.dump({"calibration": calib_ids, "validation": valid_ids, "rule": "sorted IDs; every 5th -> calibration"},
                   fh, indent=1)
     t0 = time.time()
-    if a.mode == "calibrare":
+    if a.mode == "calibration":
         run_calibration(a, base, calib_ids)
     else:
         if not a.config:

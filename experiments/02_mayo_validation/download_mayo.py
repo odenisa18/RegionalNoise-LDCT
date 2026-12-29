@@ -13,9 +13,9 @@ Layout produced:
 Resumable: a series with a ".done" marker is skipped. Uses only the Python standard library.
 
 Usage:
-    python3 download_mayo.py --out $NOISE_STUDY_HOME/articol_zgomot/date/mayo_chest --dry-run
-    python3 download_mayo.py --out $NOISE_STUDY_HOME/articol_zgomot/date/mayo_chest --limit 2
-    python3 download_mayo.py --out $NOISE_STUDY_HOME/articol_zgomot/date/mayo_chest
+    python3 download_mayo.py --out $NOISE_STUDY_HOME/project/data/mayo_chest --dry-run
+    python3 download_mayo.py --out $NOISE_STUDY_HOME/project/data/mayo_chest --limit 2
+    python3 download_mayo.py --out $NOISE_STUDY_HOME/project/data/mayo_chest
 """
 import argparse
 import csv
@@ -32,7 +32,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 API = "https://services.cancerimagingarchive.net/nbia-api/services/v1"
 COLLECTION = "LDCT-and-Projection-Data"
 WANTED = {"full dose images": "full_dose", "low dose images": "low_dose"}
-UA = "articol-zgomot-ct-downloader/1.0"
+UA = "regionalnoise-ldct-downloader/1.0"
 
 
 def get_json(url, tries=5):

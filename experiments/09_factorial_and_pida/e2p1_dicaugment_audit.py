@@ -50,13 +50,13 @@ def main():
     from dicaugment.augmentations.dicom import functional as Fd
     kdir = kdir_of_package()
     from importlib.metadata import version
-    R = {"versiune_dicaugment": version("dicaugment"),       # dca.__version__ still says 1.0.1 in package 1.0.7
-         "versiune_numpy": np.__version__, "director_kerneluri": kdir}
-    print(f"DICaugment {R['versiune_dicaugment']} | kernels: {kdir}")
+    R = {"version_dicaugment": version("dicaugment"),       # dca.__version__ still says 1.0.1 in package 1.0.7
+         "version_numpy": np.__version__, "directory_kernels": kdir}
+    print(f"DICaugment {R['version_dicaugment']} | kernels: {kdir}")
 
-    # 1. copia noastra == pachetul
+    # 1. our copy == the installed package
     eq = {}
-    for k in P.KERNELE:
+    for k in P.KERNELS:
         rad = P.load_kernel(kdir, k)
         a = Fd._nps_radial_to_cartesian(rad, (49, 49), 0.7, 0.7)
         b = P.nps_radial_to_cartesian(rad, (49, 49), 0.7, 0.7)
@@ -69,15 +69,15 @@ def main():
     out_pkg = Fd.add_noise_nps(img, kernel="standard", x_step=0.7, y_step=0.7, magnitude=20)
     fld = P.unit_field_2d(kdir, "standard", (49, 49), 0.7, 0.7, 5)
     out_ours = P.add_pida_zhw(np.zeros((17, 49, 49), np.float32), fld, 20)
-    eq["volum_complet_standard_m20"] = bool(np.array_equal(out_pkg.transpose(2, 0, 1).astype(np.float32), out_ours))
-    R["copia_identica"] = eq
+    eq["volume_complete_standard_m20"] = bool(np.array_equal(out_pkg.transpose(2, 0, 1).astype(np.float32), out_ours))
+    R["copy_identical"] = eq
     print(f"1. copy identical to the package: {all(eq.values())} ({sum(eq.values())}/{len(eq)})")
 
     # 2. z-correlation
     zc = {lag: zcorr(out_pkg, lag) for lag in range(1, 9)}
-    R["corelatie_z_lag_1_8"] = zc
+    R["correlation_z_lag_1_8"] = zc
     same = bool(all(np.array_equal(out_pkg[..., 0], out_pkg[..., j]) for j in range(out_pkg.shape[2])))
-    R["aceeasi_sectiune_pe_tot_volumul"] = same
+    R["same_slice_per_whole_volume"] = same
     print(f"2. z-correlation (lag 1-8): " + ", ".join(f"{v:.3f}" for v in zc.values())
           + f" | all slices identical: {same}")
 
@@ -86,29 +86,29 @@ def main():
     for m in (1, 2, 5, 10, 20, 40):
         np.random.seed(7)
         o = Fd.add_noise_nps(np.zeros((128, 128, 4), np.int16), "standard", 0.7, 0.7, m)[..., 0].astype(float)
-        mags[m] = {"sd_realizat": float(o.std()), "raport_sd_magnitude": float(o.std() / m),
-                   "fractie_zero": float(np.mean(o == 0)), "medie": float(o.mean())}
+        mags[m] = {"sd_realized": float(o.std()), "ratio_sd_magnitude": float(o.std() / m),
+                   "fraction_zero": float(np.mean(o == 0)), "mean": float(o.mean())}
         print(f"3. magnitude {m:2d}: realised SD {o.std():6.2f} ({100 * o.std() / m:5.1f} %), zeros "
               f"{100 * np.mean(o == 0):4.1f} %, mean {o.mean():+.3f}")
     R["magnitude_int16"] = mags
 
     # 4. texture imposed by each kernel
     tex = {}
-    for k in P.KERNELE:
+    for k in P.KERNELS:
         f2 = P.unit_field_2d(kdir, k, (512, 512), 0.7, 0.7, 1)
         fm, fmed = radial_freqs(f2, 0.7)
         tex[k] = {"f_mean_per_mm": fm, "f_med_per_mm": fmed}
-    R["textura_kerneluri_512_0p7mm"] = tex
+    R["texture_kernels_512_0p7mm"] = tex
     print("4. f_mean (1/mm), 512 x 512, 0,7 mm: " + ", ".join(f"{k} {v['f_mean_per_mm']:.3f}" for k, v in tex.items()))
 
     # 5. pitfalls
     try:
         dca.NPSNoise(magnitude=20)
-        R["magnitude_int_acceptat"] = True
+        R["magnitude_int_accepted"] = True
     except Exception as e:  # noqa: BLE001
-        R["magnitude_int_acceptat"] = f"NU: {type(e).__name__}: {e}"
-    print(f"5. NPSNoise(magnitude=20) (int): {R['magnitude_int_acceptat']}")
-    R["ordinea_axelor"] = "(H, W, D): adancimea e ultima axa; un volum (Z, H, W) dat direct ar primi campul 2D in planul (Z, H)"
+        R["magnitude_int_accepted"] = f"NO: {type(e).__name__}: {e}"
+    print(f"5. NPSNoise(magnitude=20) (int): {R['magnitude_int_accepted']}")
+    R["order_axes"] = "(H, W, D): depth is the last axis; a (Z, H, W) volume passed directly would get the 2-D field in the (Z, H) plane"
     json.dump(R, open(os.path.join(HERE, "e2p1_audit_dicaugment.json"), "w"), indent=1)
     ok = all(eq.values())
     print(f"\nE2P.1 {'OK' if ok else 'THE COPY DIFFERS FROM THE PACKAGE -> check the log'} -> e2p1_audit_dicaugment.json")

@@ -5,8 +5,8 @@ From each subsetN.zip only the central directory and the scan's files are read, 
 checks CRC32 on extraction, so a file damaged in transfer raises an error. Resumable: completed scans are skipped.
 Python standard library only.
 
-  python3 download_luna16.py --lista selectie_50.json
-  python3 download_luna16.py --lista lista_descarcare_888.json        (all 888, ~1-2 days)
+  python3 download_luna16.py --scan-list selection_50.json
+  python3 download_luna16.py --scan-list download_list_888.json        (all 888, ~1-2 days)
 """
 import argparse
 import json
@@ -43,7 +43,7 @@ class HttpFile:
                 if k == tries - 1:
                     raise
                 wait = 30 * (k + 1)
-                print(f"    reincerc in {wait} s ({e})", flush=True)
+                print(f"    retry in {wait} s ({e})", flush=True)
                 time.sleep(wait)
 
     def seekable(self):
@@ -72,10 +72,10 @@ class HttpFile:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--lista", required=True, help="selectie_50.json or lista_descarcare_888.json")
+    ap.add_argument("--scan-list", required=True, help="selection_50.json or download_list_888.json")
     ap.add_argument("--out", default=ORIG)
     a = ap.parse_args()
-    scans = json.load(open(a.lista))["scans"]
+    scans = json.load(open(a.scan_list))["scans"]
     os.makedirs(a.out, exist_ok=True)
     zips, t0, done_mb = {}, time.time(), 0.0
     for i, s in enumerate(scans, 1):

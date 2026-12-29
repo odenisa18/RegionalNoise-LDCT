@@ -1,4 +1,4 @@
-fold,train_cu,train_fara,val_cu,val_fara,test_cu,test_fara,scoase_0332
+fold,train_with,train_without,val_with,val_without,test_with,test_without,removed_0332
 0,507,252,27,13,67,22,0
 1,513,246,27,13,61,28,0
 2,517,241,27,13,56,33,1

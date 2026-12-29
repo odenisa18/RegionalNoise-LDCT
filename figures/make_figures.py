@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""All figures Fig2-Fig8 of the revised JIIM manuscript, in English or Romanian (same style as figure_style.py).
+"""All figures Fig2-Fig8 of the revised JIIM manuscript, in English (same style as figure_style.py).
 
   python figures/make_figures.py --lang en --out <output folder>
-Fig. 1 (protocol diagram) is drawn in LaTeX. Function names keep the historical numbering; files are named from FIGURI:
+Fig. 1 (protocol diagram) is drawn in LaTeX. Function names keep the historical numbering; files are named from FIGURES:
 Fig2 lung noise error, Fig3 CT slice, Fig4 NPS, Fig5 dose levels, Fig6 model comparison, Fig7 FROC, Fig8 strata.
 
 Fig2  lung noise error: (a) Mayo, 40 patients, M5, M1-M4, PIDA (R5, E2P.2); (b) phantoms (E4).
 Fig6  CPM difference vs M5: initial comparison, replication, lung matching, local map, factorial design
       (R3/R4, mean of two realizations) and PIDA (E2P.3); all scans and the <=150 HU stratum.
 Fig3  Mayo slice C099 (rule fixed in advance: RNR closest to the median), same window and scale for all models.
-Fig4  absolute and normalised radial NPS, lung/tissue noise ratio and z-correlation (f7_curbe.json).
-Fig7  FROC curves from the out-of-fold predictions (results/predictions/pas4); the CPM of each curve is checked
-      against the R1 audit (audit_conditii.csv) before drawing.
+Fig4  absolute and normalised radial NPS, lung/tissue noise ratio and z-correlation (f7_curves.json).
+Fig7  FROC curves from the out-of-fold predictions (results/predictions/step4); the CPM of each curve is checked
+      against the R1 audit (audit_conditions.csv) before drawing.
 No number is typed by hand; the script prints the values it draws.
 """
 import argparse
@@ -24,7 +24,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import figure_style as B  # noqa: E402  (stil comun, paleta, J(), dots(), style(), save())
+import figure_style as B  # noqa: E402  (stil pooled, paleta, J(), dots(), style(), save())
 
 plt = B.plt
 R = B.R
@@ -32,30 +32,9 @@ BLUE, ORANGE, AQUA, GRAY, INK, INK2, GRID, W = B.BLUE, B.ORANGE, B.AQUA, B.GRAY,
 PURPLE = "#7a5195"  # PIDA; also distinguished by marker/line, not only by colour
 
 AC = ()
-REV = AC + ("09_factorial_and_pida", "rezultate")
+REV = AC + ("09_factorial_and_pida", "results")
 
 T = {
-    "ro": {
-        "dec": ",", "a": "(a)", "b": "(b)", "c": "(c)", "d": "(d)",
-        "M5": "M5, sinogramă virtuală", "M1": "M1, alb uniform", "M2": "M2, NPS uniform",
-        "M3": "M3, alb + hartă locală", "M4": "M4, NPS + hartă locală", "PG": "PIDA, potrivire globală",
-        "PL": "PIDA, potrivire în plămân", "Mayo": "Referința Mayo (10 %)", "full": "Doză completă",
-        "small": "Fantomă mică", "medium": "Fantomă medie", "large": "Fantomă mare",
-        "x_lung": "Eroarea zgomotului pulmonar față de referință (%)",
-        "x_core": "Diferența de CPM față de simulatorul cu sinogramă virtuală (IC 95 %)",
-        "g_init": "Comparația inițială", "g_rep": "Replicare", "g_lung": "Egalare în plămân",
-        "g_map": "Hartă locală", "g_fact": "Design factorial (2 realizări)", "g_pida": "PIDA",
-        "r_e1": "M5, realizarea 2", "r_e2n": "M2", "r_e2w": "M1", "r_e2v": "M4 (1 realizare)",
-        "r_pg": "potrivire globală", "r_pl": "potrivire în plămân",
-        "le150": "Zgomot simulat ≤150 HU (593)", "all": "Toate scanările (888)",
-        "img": "Imagine", "res": "Zgomot adăugat",
-        "nps_abs": "NPS (HU² mm²)", "nps_norm": "NPS normalizat (mm²)", "freq": "Frecvența spațială (mm$^{-1}$)",
-        "rnr": "Raport zgomot plămân / țesut moale", "lag": "Distanța pe axa z (secțiuni)",
-        "zc": "Corelația pe z",
-        "fp": "Fals-pozitive pe scanare", "sens": "Sensibilitate",
-        "orig": "Original", "m5f": "M5 (10 %)", "m2f": "M2, potrivire în țesut", "m2l": "M2, egalare în plămân",
-        "m4f": "M4 (hartă locală)", "pgf": "PIDA, potrivire globală",
-    },
     "en": {
         "dec": ".", "a": "(a)", "b": "(b)", "c": "(c)", "d": "(d)",
         "M5": "M5, virtual sinogram", "M1": "M1, white uniform", "M2": "M2, NPS uniform",
@@ -82,11 +61,11 @@ T = {
 # colour, marker, line: the same in all figures
 STY = {"Mayo": (INK, "o", "-"), "M5": (BLUE, "o", "-"), "M1": (AQUA, "D", ":"), "M2": (ORANGE, "s", "-"),
        "M3": (AQUA, "v", "--"), "M4": (ORANGE, "^", "--"), "PIDA_global": (PURPLE, "P", "-."),
-       "PIDA_plaman": (PURPLE, "X", ":")}
+       "PIDA_lung": (PURPLE, "X", ":")}
 
 
 def lab(t, k):
-    return {"PIDA_global": t["PG"], "PIDA_plaman": t["PL"]}.get(k, t.get(k, k))
+    return {"PIDA_global": t["PG"], "PIDA_lung": t["PL"]}.get(k, t.get(k, k))
 
 
 def pnl(ax, s):
@@ -101,9 +80,9 @@ def dec_y(ax, t):
 
 # ------------------------------------------------------------------------------------------------- Fig2
 def fig2_lung(t, out, name):
-    r5 = B.J(*(REV + ("r5_m1_m4", "r5_rezumat.json")))["metode"]
-    e2 = B.J(*(REV + ("e2p2_pida", "e2p2_rezumat.json")))["metode"]
-    e4 = B.J(*(AC + ("01_phantoms", "rezultate_e4", "e4_rezumat.json")))["sizes"]
+    r5 = B.J(*(REV + ("r5_m1_m4", "r5_summary.json")))["methods"]
+    e2 = B.J(*(REV + ("e2p2_pida", "e2p2_summary.json")))["methods"]
+    e4 = B.J(*(AC + ("01_phantoms", "results_e4", "e4_summary.json")))["sizes"]
     rows = [("M5", r5["M5"]), ("M1", r5["M1"]), ("M2", r5["M2"]), ("M3", r5["M3"]), ("M4", r5["M4"]),
             ("PIDA_global", e2["PIDA_global"])]
     fig, ax = plt.subplots(1, 2, figsize=(W, 2.9), gridspec_kw={"width_ratios": [1.15, 1]})
@@ -111,15 +90,15 @@ def fig2_lung(t, out, name):
     for y, (k, m) in zip(ys, rows):
         v = m["sigma_lung_err_pct"]
         c, mk, _ = STY[k]
-        B.dots(ax[0], [y], [(v["mediana"], v["IC95"])], c, mk)
-        print(f"  Fig2a {k:12s} lung {v['mediana']:+.2f} [{v['IC95'][0]:+.2f}; {v['IC95'][1]:+.2f}] %")
+        B.dots(ax[0], [y], [(v["median"], v["CI95"])], c, mk)
+        print(f"  Fig2a {k:12s} lung {v['median']:+.2f} [{v['CI95'][0]:+.2f}; {v['CI95'][1]:+.2f}] %")
     ax[0].set_yticks(ys, [lab(t, k) for k, _ in rows])
     pnl(ax[0], t["a"])
     B.style(ax[0], t["x_lung"])
-    sizes = [("mic", t["small"]), ("mediu", t["medium"]), ("mare", t["large"])]
+    sizes = [("small", t["small"]), ("medium", t["medium"]), ("large", t["large"])]
     base = [2, 1, 0]
     for (k4, key), off in zip((("sim", "M5"), ("nps", "M2"), ("white", "M1")), (0.22, 0.0, -0.22)):
-        vals = [(e4[s]["doza_0.1"][k4]["eroare_plaman_pct"], e4[s]["doza_0.1"][k4]["eroare_plaman_IC95"])
+        vals = [(e4[s]["dose_0.1"][k4]["error_lung_pct"], e4[s]["dose_0.1"][k4]["error_lung_CI95"])
                 for s, _ in sizes]
         c, mk, _ = STY[key]
         B.dots(ax[1], [b + off for b in base], vals, c, mk, lab(t, key))
@@ -136,38 +115,38 @@ def fig2_lung(t, out, name):
 
 # ------------------------------------------------------------------------------------------------- Fig4
 def fig4_core(t, out, name):
-    a7 = B.J(*(AC + ("06_nodule_level", "rezultate", "a7", "a7_straturi_experimente.json")))["perechi"]
-    r4 = B.J(*(REV + ("art1", "r4_contraste", "r4_contraste.json")))["factorial"]
-    r2 = B.J(*(REV + ("art1", "r2_prag_hu", "r2_prag_hu.json")))["straturi"]
+    a7 = B.J(*(AC + ("06_nodule_level", "results", "a7", "a7_strata_experiments.json")))["pairs"]
+    r4 = B.J(*(REV + ("paper1", "r4_contrasts", "r4_contrasts.json")))["factorial"]
+    r2 = B.J(*(REV + ("paper1", "r2_threshold_hu", "r2_threshold_hu.json")))["strata"]
 
     def a7v(k, s):
-        return a7[k][s]["delta"], a7[k][s]["IC95"]
+        return a7[k][s]["delta"], a7[k][s]["CI95"]
 
     def r4v(k, s):
-        return r4[s][k]["medie_realizari"], r4[s][k]["IC95"]
+        return r4[s][k]["mean_realizations"], r4[s][k]["CI95"]
 
     def r2v(k, s):
-        p = r2[s]["perechi"][k]
-        return p["delta"], p["IC95"]
+        p = r2[s]["pairs"][k]
+        return p["delta"], p["CI95"]
 
-    A7 = {"all": "toate", "le": "zgomot 10% <=150 HU"}
-    R4 = {"all": "toate", "le": "<=150 HU"}
-    R2 = {"all": "toate", "le": "<= 150 HU"}
+    A7 = {"all": "all", "le": "noise 10% <=150 HU"}
+    R4 = {"all": "all", "le": "<=150 HU"}
+    R2 = {"all": "all", "le": "<= 150 HU"}
     rows = [  # (group, label, function, key, model for the style)
-        ("g_init", "r_e1", a7v, "doza_10 -> E1_sino_d10_s2", "M5", A7),
-        ("g_init", "r_e2n", a7v, "doza_10 -> E2_nps_d10", "M2", A7),
-        ("g_init", "r_e2w", a7v, "doza_10 -> E2_alb_d10", "M1", A7),
+        ("g_init", "r_e1", a7v, "dose_10 -> E1_sino_d10_s2", "M5", A7),
+        ("g_init", "r_e2n", a7v, "dose_10 -> E2_nps_d10", "M2", A7),
+        ("g_init", "r_e2w", a7v, "dose_10 -> E2_white_d10", "M1", A7),
         ("g_rep", "r_e2n", a7v, "E1_sino_d10_s2 -> E2R_nps_d10_s2", "M2", A7),
-        ("g_rep", "r_e2w", a7v, "E1_sino_d10_s2 -> E2R_alb_d10_s2", "M1", A7),
-        ("g_lung", "r_e2n", a7v, "doza_10 -> E2L_nps_d10", "M2", A7),
-        ("g_lung", "r_e2w", a7v, "doza_10 -> E2L_alb_d10", "M1", A7),
-        ("g_map", "r_e2v", a7v, "doza_10 -> E2V_nps_d10", "M4", A7),
+        ("g_rep", "r_e2w", a7v, "E1_sino_d10_s2 -> E2R_white_d10_s2", "M1", A7),
+        ("g_lung", "r_e2n", a7v, "dose_10 -> E2L_nps_d10", "M2", A7),
+        ("g_lung", "r_e2w", a7v, "dose_10 -> E2L_white_d10", "M1", A7),
+        ("g_map", "r_e2v", a7v, "dose_10 -> E2V_nps_d10", "M4", A7),
         ("g_fact", "M1", r4v, "M1-M5", "M1", R4),
         ("g_fact", "M2", r4v, "M2-M5", "M2", R4),
         ("g_fact", "M3", r4v, "M3-M5", "M3", R4),
         ("g_fact", "M4", r4v, "M4-M5", "M4", R4),
         ("g_pida", "r_pg", r2v, "PIDA global - M5", "PIDA_global", R2),
-        ("g_pida", "r_pl", r2v, "PIDA plaman - M5", "PIDA_plaman", R2),
+        ("g_pida", "r_pl", r2v, "PIDA lung - M5", "PIDA_lung", R2),
     ]
     ys, y, prev, seps = [], 0.0, None, []
     for g, *_ in rows:
@@ -200,8 +179,8 @@ def fig4_core(t, out, name):
 
 # ------------------------------------------------------------------------------------------------- Fig6
 def fig6_ct(t, out, name):
-    z = np.load(os.path.join(R, *(REV + ("f6_f7", "f6_sectiune.npz"))))
-    rez = B.J(*(REV + ("f6_f7", "f6_f7_rezumat.json")))
+    z = np.load(os.path.join(R, *(REV + ("f6_f7", "f6_slice.npz"))))
+    results = B.J(*(REV + ("f6_f7", "f6_f7_summary.json")))
     full = z["full"]
     cols = [("Mayo", z["mayo10"]), ("M5", z["M5"]), ("M1", z["M1"]), ("M2", z["M2"]), ("M3", z["M3"]),
             ("M4", z["M4"]), ("PIDA_global", z["PIDA_global"])]
@@ -224,12 +203,12 @@ def fig6_ct(t, out, name):
         rgb[m] = 0.45 * rgb[m] + 0.55 * np.asarray(col)
     ax[1, 0].imshow(rgb, interpolation="nearest")
     ax[0, 0].set_title(t["full"], fontsize=7)
-    ax[1, 0].set_title("ROI" if t["dec"] == "." else "Regiuni", fontsize=7)
+    ax[1, 0].set_title("ROI" if t["dec"] == "." else "Regions", fontsize=7)
     for j, (k, img) in enumerate(cols, start=1):
         ax[0, j].imshow(np.clip(img[crop], lo, hi), cmap="gray", vmin=lo, vmax=hi, interpolation="nearest")
         im = ax[1, j].imshow((img - full)[crop], cmap="gray", vmin=-rlim, vmax=rlim, interpolation="nearest")
-        titlu = {"Mayo": "Mayo 10 %", "PIDA_global": "PIDA glob."}.get(k, k)
-        ax[0, j].set_title(titlu, fontsize=7)
+        title = {"Mayo": "Mayo 10 %", "PIDA_global": "PIDA glob."}.get(k, k)
+        ax[0, j].set_title(title, fontsize=7)
         d = (img - full)
         print(f"  Fig6 {k:12s} lung noise SD {d[z['lung']].std():6.1f} HU, tissue {d[z['tissue']].std():6.1f} HU")
     for a in ax.ravel():
@@ -245,7 +224,7 @@ def fig6_ct(t, out, name):
     cb.ax.tick_params(labelsize=7, length=2)
     cb.set_ticklabels([f"−{rlim}", "0", f"{rlim}"])
     cb.set_label("HU", fontsize=7)
-    print(f"  Fig6 patient {rez['f6_pacient']} (rule: {rez['f6_regula']}), RNR {rez['f6_rnr']:.3f}")
+    print(f"  Fig6 patient {results['f6_patient']} (rule: {results['f6_rule']}), RNR {results['f6_rnr']:.3f}")
     os.makedirs(out, exist_ok=True)
     for ext in ("pdf", "eps"):
         fig.savefig(os.path.join(out, f"{name}.{ext}"), pad_inches=0.01, dpi=600)
@@ -256,7 +235,7 @@ def fig6_ct(t, out, name):
 
 # ------------------------------------------------------------------------------------------------- Fig7
 def fig7_nps(t, out, name):
-    f7 = B.J(*(REV + ("f6_f7", "f7_curbe.json")))
+    f7 = B.J(*(REV + ("f6_f7", "f7_curves.json")))
     mods = ["Mayo", "M5", "M1", "M2", "M3", "M4", "PIDA_global"]
     pats = sorted(f7)
     valid = [p for p in pats if all(len(f7[p][m]["nps"]) > 1 and np.isfinite(f7[p][m]["nps"]).all() for m in mods)]
@@ -326,18 +305,18 @@ def froc_curves(t):
     ev = os.path.join(R, "luna16_evaluation")  # LUNA16 annotations.csv, annotations_excluded.csv
     ann = fr.read_rows(os.path.join(ev, "annotations.csv"), ["coordX", "coordY", "coordZ", "diameter_mm"])
     exc = fr.read_rows(os.path.join(ev, "annotations_excluded.csv"), ["coordX", "coordY", "coordZ", "diameter_mm"])
-    pas4 = os.path.join(R, *(AC + ("predictions", "pas4")))
-    series = [s["uid"] for s in B.J(*(AC + ("predictions", "pas4", "selectii", "toate_888.json")))["scans"]]
-    noise = B.J(*(AC + ("predictions", "pas5", "zgomot_simulat_masurat.json")))["scanari"]
+    step4 = os.path.join(R, *(AC + ("predictions", "step4")))
+    series = [s["uid"] for s in B.J(*(AC + ("predictions", "step4", "selections", "all_888.json")))["scans"]]
+    noise = B.J(*(AC + ("predictions", "step5", "noise_simulated_measured.json")))["scans"]
     le150 = [s for s in series if noise[s]["sigma_d0.1"] <= 150.0]
-    audit = {r["conditie"]: r for r in csv.DictReader(open(os.path.join(
-        R, *(REV + ("art1", "r1_audit_cpm", "audit_conditii.csv"))), encoding="utf-8"))}
-    conds = [("original", "orig", INK, "-", "o"), ("doza_10", "m5f", BLUE, "-", "o"),
+    audit = {r["condition"]: r for r in csv.DictReader(open(os.path.join(
+        R, *(REV + ("paper1", "r1_audit_cpm", "audit_conditions.csv"))), encoding="utf-8"))}
+    conds = [("original", "orig", INK, "-", "o"), ("dose_10", "m5f", BLUE, "-", "o"),
              ("E2_nps_d10", "m2f", ORANGE, "-", "s"), ("E2L_nps_d10", "m2l", ORANGE, ":", "s"),
              ("E2V_nps_d10", "m4f", ORANGE, "--", "^"), ("PIDA_global_d10", "pgf", PURPLE, "-.", "P")]
     res = {}
     for c, *_ in conds:
-        cand = fr.read_rows(os.path.join(pas4, c, "detectie", "result_all.csv"), ["coordX", "coordY", "coordZ",
+        cand = fr.read_rows(os.path.join(step4, c, "detection", "result_all.csv"), ["coordX", "coordY", "coordZ",
                                                                                   "probability"])
         per = {s: fr.per_scan_outcomes(ann.get(s, []), exc.get(s, []), cand.get(s, [])) for s in series}
         res[c] = {}
@@ -349,7 +328,7 @@ def froc_curves(t):
             res[c][key] = (np.asarray(fps), np.asarray(sens), float(np.mean(pts)))
         ok = abs(res[c]["all"][2] - float(audit[c]["CPM"])) < 1e-9
         print(f"  Fig8 {c:16s} CPM {res[c]['all'][2]:.4f} (audit R1 {float(audit[c]['CPM']):.4f}: "
-              f"{'OK' if ok else 'DIFERIT'}) | <=150 HU: {res[c]['le'][2]:.4f} | FP max {res[c]['all'][0].max():.2f}")
+              f"{'OK' if ok else 'DIFFERENT'}) | <=150 HU: {res[c]['le'][2]:.4f} | FP max {res[c]['all'][0].max():.2f}")
         if not ok:
             sys.exit("the curve CPM differs from the R1 audit: the figure is not drawn")
     print(f"  Fig8 stratum <=150 HU: {len(le150)} scans")
@@ -388,31 +367,31 @@ def fig8_froc(t, out, name):
     B.save(fig, out, name, tl_rect=(0, 0.13, 1, 1))
 
 
-def din_vechi(fn):
+def from_old(fn):
     """The dose and strata figures from figure_style.py, unchanged, saved under the names of the revised manuscript."""
     def run(t, out, name):
         orig = B.save
         B.save = lambda fig, o, _n, tl_rect=None: orig(fig, o, name, tl_rect)
         try:
-            fn(B.T["ro" if t["dec"] == "," else "en"], out)
+            fn(B.T["en"], out)
         finally:
             B.save = orig
     return run
 
 
 # numbering of the revised manuscript = order of first citation (Fig. 1 = TikZ diagram)
-FIGURI = {"2": (fig2_lung, "Fig2"), "3": (fig6_ct, "Fig3"), "4": (fig7_nps, "Fig4"),
-          "5": (din_vechi(B.fig3_dose), "Fig5"), "6": (fig4_core, "Fig6"), "7": (fig8_froc, "Fig7"),
-          "8": (din_vechi(B.fig5_strata), "Fig8")}
+FIGURES = {"2": (fig2_lung, "Fig2"), "3": (fig6_ct, "Fig3"), "4": (fig7_nps, "Fig4"),
+          "5": (from_old(B.fig3_dose), "Fig5"), "6": (fig4_core, "Fig6"), "7": (fig8_froc, "Fig7"),
+          "8": (from_old(B.fig5_strata), "Fig8")}
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--lang", choices=["ro", "en"], default="ro")
+    ap.add_argument("--lang", choices=["en"], default="en")
     ap.add_argument("--out", required=True)
     ap.add_argument("--only", nargs="*", default=None, help="figure numbers in the manuscript, e.g. --only 3 4")
     a = ap.parse_args()
     t = T[a.lang]
     print(f"font: {B.SANS}")
-    for k in (a.only or list(FIGURI)):
-        fn, name = FIGURI[k]
+    for k in (a.only or list(FIGURES)):
+        fn, name = FIGURES[k]
         fn(t, a.out, name)

@@ -5,8 +5,8 @@ For every input and every dose fraction / realisation it writes a noisy volume w
 (and the same format for .mhd inputs) plus a calibration JSON (I0 per slice, measured noise, timings).
 
 Examples:
-  python run_simulator.py --input /path/C002/full_dose --out /path/out --doze 0.1
-  python run_simulator.py --list scans.txt --out /path/out --doze 0.5 0.25 0.1 --realizari 1
+  python run_simulator.py --input /path/C002/full_dose --out /path/out --doses 0.1
+  python run_simulator.py --list scans.txt --out /path/out --doses 0.5 0.25 0.1 --realizations 1
 """
 import argparse
 import json
@@ -62,8 +62,8 @@ def main():
     g.add_argument("--input", help="one volume file or DICOM folder")
     g.add_argument("--list", help="text file with one input path per line")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--doze", type=float, nargs="+", default=[0.5, 0.25, 0.1], help="dose fractions (0-1)")
-    ap.add_argument("--realizari", type=int, default=1, help="noise realisations per dose")
+    ap.add_argument("--doses", type=float, nargs="+", default=[0.5, 0.25, 0.1], help="dose fractions (0-1)")
+    ap.add_argument("--realizations", type=int, default=1, help="noise realisations per dose")
     ap.add_argument("--config", help="JSON with overrides of DEFAULT_CONFIG")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--format", choices=["same", "nii"], default="same", help="output format")
@@ -80,7 +80,7 @@ def main():
     for n_in, path in enumerate(paths, 1):
         name, ext = base_name(path)
         ext = ".nii.gz" if a.format == "nii" else ext
-        todo = [(f, r) for f in a.doze for r in range(a.realizari)
+        todo = [(f, r) for f in a.doses for r in range(a.realizations)
                 if a.overwrite or not os.path.exists(os.path.join(a.out, f"{name}_d{f:g}_r{r}{ext}"))]
         if not todo:
             print(f"[{n_in}/{len(paths)}] {name}: already done")
@@ -107,14 +107,14 @@ def main():
             print(f"    dose {f:g} realisation {r}: {outp} ({timings[f'd{f:g}_r{r}']} s)")
         info = {
             "input": path, "shape_zyx": [Z, H, W], "spacing_xyz_mm": [sx, sy, sz],
-            "doses": a.doze, "realisations": a.realizari, "config": cfg, "fbp_scale": sim.fb.scale,
+            "doses": a.doses, "realisations": a.realizations, "config": cfg, "fbp_scale": sim.fb.scale,
             "seconds_projection": round(t_proj, 1), "seconds_per_condition": timings,
             "seconds_per_slice_projection": round(t_proj / Z, 4),
             "simulator_version": calib["version"], "filter": calib["filter"],
             **{k: [None if not np.isfinite(x) else float(x) for x in v] for k, v in calib.items()
                if k not in ("version", "filter")},
         }
-        with open(os.path.join(a.out, f"{name}_calibrare.json"), "w") as fh:
+        with open(os.path.join(a.out, f"{name}_calibration.json"), "w") as fh:
             json.dump(info, fh, indent=1)
         del sinos
         torch.cuda.empty_cache()

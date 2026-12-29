@@ -1,0 +1,252 @@
+{
+ "thresholds": {
+  "criterion": "1 FP/scan on the internal validation (at the original dose)",
+  "per_fold": {
+   "0": 0.270751953125,
+   "1": 0.53125,
+   "2": 0.342529296875,
+   "3": 0.48095703125,
+   "4": 0.25048828125,
+   "5": 0.450927734375,
+   "6": 0.3046875,
+   "7": 0.400634765625,
+   "8": 0.67236328125,
+   "9": 0.53369140625
+  },
+  "internal_pooled": 0.43115234375,
+  "historical_chosen_per_test": 0.4263,
+  "details_per_fold": {
+   "0": {
+    "n_scans": 40,
+    "n_nodules": 54,
+    "n_fp_candidates": 150,
+    "threshold": 0.270751953125,
+    "sens_at_threshold": 0.9629629629629629,
+    "sens_at_0.4263": 0.9629629629629629,
+    "fp_per_scan_at_0.4263": 0.575
+   },
+   "1": {
+    "n_scans": 40,
+    "n_nodules": 52,
+    "n_fp_candidates": 252,
+    "threshold": 0.53125,
+    "sens_at_threshold": 0.9423076923076923,
+    "sens_at_0.4263": 0.9807692307692307,
+    "fp_per_scan_at_0.4263": 1.25
+   },
+   "2": {
+    "n_scans": 40,
+    "n_nodules": 46,
+    "n_fp_candidates": 184,
+    "threshold": 0.342529296875,
+    "sens_at_threshold": 0.9565217391304348,
+    "sens_at_0.4263": 0.9347826086956522,
+    "fp_per_scan_at_0.4263": 0.925
+   },
+   "3": {
+    "n_scans": 40,
+    "n_nodules": 56,
+    "n_fp_candidates": 237,
+    "threshold": 0.48095703125,
+    "sens_at_threshold": 0.8571428571428571,
+    "sens_at_0.4263": 0.8571428571428571,
+    "fp_per_scan_at_0.4263": 1.2
+   },
+   "4": {
+    "n_scans": 40,
+    "n_nodules": 64,
+    "n_fp_candidates": 145,
+    "threshold": 0.25048828125,
+    "sens_at_threshold": 0.984375,
+    "sens_at_0.4263": 0.953125,
+    "fp_per_scan_at_0.4263": 0.625
+   },
+   "5": {
+    "n_scans": 40,
+    "n_nodules": 62,
+    "n_fp_candidates": 234,
+    "threshold": 0.450927734375,
+    "sens_at_threshold": 0.967741935483871,
+    "sens_at_0.4263": 0.967741935483871,
+    "fp_per_scan_at_0.4263": 1.0
+   },
+   "6": {
+    "n_scans": 40,
+    "n_nodules": 54,
+    "n_fp_candidates": 234,
+    "threshold": 0.3046875,
+    "sens_at_threshold": 0.9814814814814815,
+    "sens_at_0.4263": 0.9814814814814815,
+    "fp_per_scan_at_0.4263": 0.7
+   },
+   "7": {
+    "n_scans": 40,
+    "n_nodules": 59,
+    "n_fp_candidates": 246,
+    "threshold": 0.400634765625,
+    "sens_at_threshold": 1.0,
+    "sens_at_0.4263": 0.9830508474576272,
+    "fp_per_scan_at_0.4263": 0.875
+   },
+   "8": {
+    "n_scans": 40,
+    "n_nodules": 52,
+    "n_fp_candidates": 360,
+    "threshold": 0.67236328125,
+    "sens_at_threshold": 0.9615384615384616,
+    "sens_at_0.4263": 0.9615384615384616,
+    "fp_per_scan_at_0.4263": 1.65
+   },
+   "9": {
+    "n_scans": 40,
+    "n_nodules": 55,
+    "n_fp_candidates": 306,
+    "threshold": 0.53369140625,
+    "sens_at_threshold": 0.8545454545454545,
+    "sens_at_0.4263": 0.8909090909090909,
+    "fp_per_scan_at_0.4263": 1.25
+   }
+  },
+  "internal_pooled_details": {
+   "n_scans": 400,
+   "n_nodules": 554,
+   "sens_at_threshold": 0.9476534296028881,
+   "sens_at_0.4263": 0.9476534296028881,
+   "fp_per_scan_at_0.4263": 1.005
+  }
+ },
+ "per_test_888": {
+  "fix_0.4263": {
+   "original": {
+    "sensitivity": 0.945193929173693,
+    "nodules_detected": 1121,
+    "n_nodules": 1186,
+    "fp_per_scan": 1.0
+   },
+   "dose_50": {
+    "sensitivity": 0.9409780775716695,
+    "nodules_detected": 1116,
+    "n_nodules": 1186,
+    "fp_per_scan": 0.9898648648648649,
+    "fate_vs_original": {
+     "kept": 1114,
+     "lost": 7,
+     "recovered": 2,
+     "missed_both": 63
+    }
+   },
+   "dose_25": {
+    "sensitivity": 0.9359190556492412,
+    "nodules_detected": 1110,
+    "n_nodules": 1186,
+    "fp_per_scan": 0.9650900900900901,
+    "fate_vs_original": {
+     "kept": 1106,
+     "lost": 15,
+     "recovered": 4,
+     "missed_both": 61
+    }
+   },
+   "dose_10": {
+    "sensitivity": 0.9114671163575042,
+    "nodules_detected": 1081,
+    "n_nodules": 1186,
+    "fp_per_scan": 1.09009009009009,
+    "fate_vs_original": {
+     "kept": 1077,
+     "lost": 44,
+     "recovered": 4,
+     "missed_both": 61
+    }
+   }
+  },
+  "per_fold": {
+   "original": {
+    "sensitivity": 0.945193929173693,
+    "nodules_detected": 1121,
+    "n_nodules": 1186,
+    "fp_per_scan": 1.0292792792792793
+   },
+   "dose_50": {
+    "sensitivity": 0.9435075885328836,
+    "nodules_detected": 1119,
+    "n_nodules": 1186,
+    "fp_per_scan": 1.0281531531531531,
+    "fate_vs_original": {
+     "kept": 1117,
+     "lost": 4,
+     "recovered": 2,
+     "missed_both": 63
+    }
+   },
+   "dose_25": {
+    "sensitivity": 0.9342327150084317,
+    "nodules_detected": 1108,
+    "n_nodules": 1186,
+    "fp_per_scan": 0.9966216216216216,
+    "fate_vs_original": {
+     "kept": 1104,
+     "lost": 17,
+     "recovered": 4,
+     "missed_both": 61
+    }
+   },
+   "dose_10": {
+    "sensitivity": 0.918212478920742,
+    "nodules_detected": 1089,
+    "n_nodules": 1186,
+    "fp_per_scan": 1.1227477477477477,
+    "fate_vs_original": {
+     "kept": 1085,
+     "lost": 36,
+     "recovered": 4,
+     "missed_both": 61
+    }
+   }
+  },
+  "internal_pooled": {
+   "original": {
+    "sensitivity": 0.945193929173693,
+    "nodules_detected": 1121,
+    "n_nodules": 1186,
+    "fp_per_scan": 0.990990990990991
+   },
+   "dose_50": {
+    "sensitivity": 0.9401349072512648,
+    "nodules_detected": 1115,
+    "n_nodules": 1186,
+    "fp_per_scan": 0.9774774774774775,
+    "fate_vs_original": {
+     "kept": 1113,
+     "lost": 8,
+     "recovered": 2,
+     "missed_both": 63
+    }
+   },
+   "dose_25": {
+    "sensitivity": 0.9359190556492412,
+    "nodules_detected": 1110,
+    "n_nodules": 1186,
+    "fp_per_scan": 0.9527027027027027,
+    "fate_vs_original": {
+     "kept": 1106,
+     "lost": 15,
+     "recovered": 4,
+     "missed_both": 61
+    }
+   },
+   "dose_10": {
+    "sensitivity": 0.9114671163575042,
+    "nodules_detected": 1081,
+    "n_nodules": 1186,
+    "fp_per_scan": 1.0765765765765767,
+    "fate_vs_original": {
+     "kept": 1077,
+     "lost": 44,
+     "recovered": 4,
+     "missed_both": 61
+    }
+   }
+  }
+ }
+}

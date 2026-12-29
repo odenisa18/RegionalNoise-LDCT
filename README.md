@@ -53,7 +53,7 @@ It does **not** contain:
 | Factorial analysis | `experiments/09_factorial_and_pida/r3_factorial_luna16.py`, `r4_contrasts.py` |
 | Bootstrap | scans, paired: `03_luna16_detection/compare_conditions.py`, `06_nodule_level/a7_strata_experiments.py`; patients: `08_checks/patient_bootstrap.py`, `09_factorial_and_pida/revision_common.py` |
 | Seeds | `stable_seed()` / `stable()`: CRC32 of (scan UID, condition, realization), so every realization is reproducible |
-| LUNA16 partitions | `detector/datasplit_v4/` (test fold k = official LUNA16 subset k); 888-scan selection in `results/predictions/pas4/selectii/` |
+| LUNA16 partitions | `detector/datasplit_v4/` (test fold k = official LUNA16 subset k); 888-scan selection in `results/predictions/step4/selections/` |
 | Pre-specified rules | `experiments/07_control_experiments/PRESPECIFIED_RULES.md` and the docstrings of the scripts |
 
 ## Installation
@@ -105,14 +105,14 @@ Set `NOISE_STUDY_HOME` to the data root (default `/data/noise_study`). The scrip
 
 ```
 $NOISE_STUDY_HOME/
-  articol_zgomot/date/luna16_orig/        original LUNA16 CTs (.mhd + .raw)
-  articol_zgomot/date/mayo_chest/         Mayo series (<PatientID>/full_dose, <PatientID>/low_dose)
-  articol_zgomot/rezultate/pas3 ... pas9  outputs of the detection experiments (one folder per condition)
+  project/data/luna16_orig/               original LUNA16 CTs (.mhd + .raw)
+  project/data/mayo_chest/                Mayo series (<PatientID>/full_dose, <PatientID>/low_dose)
+  project/results/step3 ... step10        outputs of the detection experiments (one folder per condition)
   monai_det/                              MONAI tutorial, resampled volumes, trained_models_v4/model_luna16_fold<k>.pt
   luna16_eval/evalfix/annotations/        annotations.csv, annotations_excluded.csv
 ```
 
-The Mayo analyses write next to their scripts (`rezultate_mayo/`).
+The Mayo analyses write next to their scripts (`results_mayo/`).
 
 ## Reproducing the paper
 
@@ -125,17 +125,17 @@ The detector is trained once and then frozen. Every condition below is run with 
 | Mayo validation, M5 | — | `02_mayo_validation/compare_with_mayo.py`, `mayo_agreement_plots.py` | Table 4 |
 | Mayo validation, M1–M4 and PIDA | — | `02_mayo_validation/e3_calibrated_comparators.py`, `09_factorial_and_pida/r5_mayo_image_models.py`, `e2p2_mayo_pida.py`, `f6_f7_mayo_figures.py` | Table 4, Figs. 2a, 3, 4 |
 | Mask sensitivity | — | `09_factorial_and_pida/r6_mask_sensitivity.py` | Limitations, ESM |
-| Relative dose 50/25/10 % | `doza_50`, `doza_25`, `doza_10` | `03_luna16_detection/generate_doses.py`, `detect.py`, `compare_conditions.py`; `04_dose_levels/run_dose_levels.py` | Table 5, Fig. 5 |
+| Relative dose 50/25/10 % | `dose_50`, `dose_25`, `dose_10` | `03_luna16_detection/generate_doses.py`, `detect.py`, `compare_conditions.py`; `04_dose_levels/run_dose_levels.py` | Table 5, Fig. 5 |
 | Second realization; fixed exposure | `E1_sino_d10_s2`; `E9_sino_40mAs`, `E9_sino_20mAs` | `07_control_experiments/run_experiments.py` | Fig. 5 |
 | Amplitude ±8 % | `E5_sino_d10_x092`, `E5_sino_d10_x108` | `07_control_experiments/run_e5_e2l.py` | Fig. 5 |
-| Tissue matching (M1, M2) | `E2_alb_d10`, `E2_nps_d10` | `run_experiments.py` | Table 6, Fig. 6 |
-| Replication of tissue matching | `E2R_alb_d10_s2`, `E2R_nps_d10_s2` | `run_experiments.py` | Table 6, Fig. 6 |
-| Lung matching | `E2L_alb_d10`, `E2L_nps_d10` | `run_e5_e2l.py` | Table 6, Fig. 6 |
+| Tissue matching (M1, M2) | `E2_white_d10`, `E2_nps_d10` | `run_experiments.py` | Table 6, Fig. 6 |
+| Replication of tissue matching | `E2R_white_d10_s2`, `E2R_nps_d10_s2` | `run_experiments.py` | Table 6, Fig. 6 |
+| Lung matching | `E2L_white_d10`, `E2L_nps_d10` | `run_e5_e2l.py` | Table 6, Fig. 6 |
 | Local map, one realization (M4) | `E2V_nps_d10` | `run_e2v.py` | Table 6, Fig. 6 |
-| Factorial M1–M4, two realizations | `Fa_*`, `Fb_*` (`M1_alb_stat`, `M2_nps_stat`, `M3_alb_harta`, `M4_nps_harta`) | `09_factorial_and_pida/r3_factorial_luna16.py`, `r4_contrasts.py` | Table 8, Fig. 6 |
-| PIDA on LUNA16 | `PIDA_global_d10`, `PIDA_plaman_d10` | `09_factorial_and_pida/e2p3_pida_luna16.py` | Table 6, Fig. 6 |
+| Factorial M1–M4, two realizations | `Fa_*`, `Fb_*` (`M1_white_global`, `M2_nps_global`, `M3_white_map`, `M4_nps_map`) | `09_factorial_and_pida/r3_factorial_luna16.py`, `r4_contrasts.py` | Table 8, Fig. 6 |
+| PIDA on LUNA16 | `PIDA_global_d10`, `PIDA_lung_d10` | `09_factorial_and_pida/e2p3_pida_luna16.py` | Table 6, Fig. 6 |
 | FROC audit | — | `09_factorial_and_pida/r1_cpm_audit.py` | Table 7, Fig. 7 |
-| −1024 HU floor audit | — | `r3_factorial_luna16.py --audit-plafon` | Results |
+| −1024 HU floor audit | — | `r3_factorial_luna16.py --audit-ceiling` | Results |
 | 150 HU stratum threshold | — | `09_factorial_and_pida/r2_hu_threshold.py` | Table 9 |
 | Strata and nodules | — | `05_natural_noise/`, `06_nodule_level/` (A1–A9) | Table 6, Fig. 8 |
 | Patient-level bootstrap | — | `08_checks/patient_bootstrap.py`, `audit_split.py` | Results |
@@ -150,46 +150,30 @@ comparison into one table for checking against the manuscript.
 
 ## Results folder
 
-`results/` mirrors the experiment folders, for example `results/09_factorial_and_pida/rezultate/art1/r4_contraste/`.
+`results/` mirrors the experiment folders, for example `results/09_factorial_and_pida/results/paper1/r4_contrasts/`.
 The figure scripts read it by default. To use your own outputs instead, set `NOISE_STUDY_RESULTS` to a folder with the
 same layout.
 
 It also contains:
-- `predictions/pas4/<condition>/detectie/result_all.csv`: out-of-fold detector predictions for every condition
+- `predictions/step4/<condition>/detection/result_all.csv`: out-of-fold detector predictions for every condition
   above (one row per candidate: series UID, world coordinates, probability);
-- `predictions/pas5/`: DICOM metadata and the measured simulated noise per scan;
+- `predictions/step5/`: DICOM metadata and the measured simulated noise per scan;
 - `luna16_evaluation/`: the LUNA16 annotations used by the FROC evaluation.
 
 The following are not included:
 - **Fig. 3:** it shows a Mayo CT section, so it must be regenerated from the Mayo data with `f6_f7_mayo_figures.py`.
 - **Denoising conditions (`D_*`):** these belong to a separate study. Their entries were removed from
-  `06_nodule_level/rezultate/a9/a9_prag_intern.json`, `08_checks/rezultate/bootstrap_pacient.json` and
-  `cifre_comparatii.csv`. A few scripts (`patient_bootstrap.py`, `a9_internal_threshold.py`) still list these
+  `06_nodule_level/results/a9/a9_threshold_internal.json`, `08_checks/results/bootstrap_patient.json` and
+  `numbers_comparisons.csv`. A few scripts (`patient_bootstrap.py`, `a9_internal_threshold.py`) still list these
   conditions and skip them when their predictions are absent.
 
 ## Names in the code
 
-The code was written in Romanian and its comments were translated into English. The following were kept unchanged, so
-that the code and the archived results stay identical to those used in the paper:
-- identifiers;
-- JSON keys;
-- command-line flags;
-- folder names.
-
-| Romanian | English | Romanian | English |
-|---|---|---|---|
-| `rezultate` | results | `doza_10` | 10 % of the acquired dose |
-| `pas4`, `pas9` | step 4, step 9 | `sino` | projection-domain simulator (M5) |
-| `selectii` | scan selections | `alb` / `nps` | white / NPS-textured noise |
-| `detectie` | detection outputs | `stat` / `harta` | global amplitude / local variance map |
-| `date` | data | `plaman` / `tesut` | lung / soft tissue |
-| `--doze` | dose fractions | `mediana`, `IC95` | median, 95 % CI |
-| `--realizari` | realizations | `perechi` | condition pairs |
-| `--folduri` | folds | `straturi` | strata |
-| `--kerneluri` | DICaugment kernel folder | `castig` | gain |
-| `--lista`, `--selectie` | scan list / selection file | `prag` | threshold |
-| `--doar-grafice` | figures only | `*_rezumat.json` | summary file |
-| `--fara-detectie` | skip the detector | `pacienti` | patients |
+The code was first written with Romanian names. After the runs, identifiers, JSON keys, command-line flags and file
+and folder names were translated into English with a fixed word table, applied in the same way to the code and to the
+archived results. Apart from names, comments, messages and the removed Romanian figure labels, the code is
+token-for-token identical to the code that produced the results. The strings that set the random seeds (for example
+`"pas3"`, `"selectie-pas3"`, `"E2alb"`) were kept, so every realization is reproduced exactly.
 
 ## Licences and data use
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Figures of the JIIM manuscript (Fig. 5 dose levels, Fig. 8 strata), in English or Romanian, plus the shared style.
+"""Figures of the JIIM manuscript (Fig. 5 dose levels, Fig. 8 strata), in English, plus the shared style.
 
 JIIM style: no title drawn in the figure, panel letters (a), (b), sans font (Arial if available), width 174 mm;
 files Fig*.pdf (for LaTeX), .eps (for submission) and .png. Every value is read from the result JSON files.
@@ -29,27 +29,6 @@ plt.rcParams.update({"font.size": 8, "font.family": SANS, "axes.edgecolor": INK2
                      "ps.fonttype": 42})
 
 T = {
-    "ro": {
-        "d50": "50 % din doza achiziționată", "d25": "25 %", "d10a": "10 %, realizarea 1", "d10b": "10 %, realizarea 2",
-        "x092": "10 %, amplitudine × 0,92", "x108": "10 %, amplitudine × 1,08",
-        "m40": "40 mAs (expunere fixă)", "m20": "20 mAs (expunere fixă)",
-        "x_dose": "Variația CPM față de imaginile originale (IC 95 %, bootstrap pereche, 888 de scanări)",
-        "sino": "Sinogramă virtuală", "nps": "Zgomot în imagine, textură NPS", "white": "Zgomot în imagine, alb",
-        "pat": "(a)", "ph": "(b)",
-        "x_lung": "Eroarea zgomotului pulmonar față de referință (%)",
-        "small": "Fantomă mică", "medium": "Fantomă medie", "large": "Fantomă mare",
-        "all": "(a)", "le150": "(b)",
-        "e1": "Sinogramă virtuală, realizarea 2\n(față de realizarea 1)",
-        "e2n": "Potrivire în țesut, NPS", "e2w": "Potrivire în țesut, alb",
-        "e2rn": "Replicare, NPS (față de realizarea 2)", "e2rw": "Replicare, alb",
-        "e2ln": "Egalare în plămân, NPS", "e2lw": "Egalare în plămân, alb", "e2v": "Hartă locală, NPS",
-        "x_core": "Diferența de CPM față de simulatorul cu sinogramă virtuală (IC 95 %)",
-        "bone": "Kernel BONE (220)", "other": "Alte kerneluri (668)",
-        "gt150": "Zgomot simulat >150 HU (295)", "le150s": "Zgomot simulat ≤150 HU (593)",
-        "l10": "10 % din doza achiziționată", "l20": "20 mAs (expunere fixă)",
-        "x_strata": "Variația CPM față de imaginile originale (IC 95 %, bootstrap pereche)",
-        "dec": ",",
-    },
     "en": {
         "d50": "50 % of acquired dose", "d25": "25 %", "d10a": "10 %, realization 1", "d10b": "10 %, realization 2",
         "x092": "10 %, amplitude × 0.92", "x108": "10 %, amplitude × 1.08",
@@ -73,9 +52,9 @@ T = {
     },
 }
 
-P4 = ("04_dose_levels", "rezultate")
-P9 = ("07_control_experiments", "rezultate")
-P7 = ("06_nodule_level", "rezultate")
+P4 = ("04_dose_levels", "results")
+P9 = ("07_control_experiments", "results")
+P7 = ("06_nodule_level", "results")
 
 
 def J(*p):
@@ -144,23 +123,23 @@ def save(fig, out, name, tl_rect=None):
 
 
 def fig2_lung(t, out):
-    e3 = J("02_mayo_validation", "rezultate_mayo",
-           "e3_comparatori", "e3_rezumat.json")["metode"]
-    e4 = J("01_phantoms", "rezultate_e4",
-           "e4_rezumat.json")["sizes"]
-    meth = [("ours", "sim", t["sino"], BLUE, "o"), ("nps_calibrat", "nps", t["nps"], ORANGE, "s"),
-            ("white_calibrat", "white", t["white"], AQUA, "D")]
+    e3 = J("02_mayo_validation", "results_mayo",
+           "e3_comparators", "e3_summary.json")["methods"]
+    e4 = J("01_phantoms", "results_e4",
+           "e4_summary.json")["sizes"]
+    meth = [("ours", "sim", t["sino"], BLUE, "o"), ("nps_calibrated", "nps", t["nps"], ORANGE, "s"),
+            ("white_calibrated", "white", t["white"], AQUA, "D")]
     fig, ax = plt.subplots(1, 2, figsize=(W, 2.5), sharex=True, gridspec_kw={"width_ratios": [1, 1.15]})
     for i, (k3, _, lab, col, mk) in enumerate(meth):
         v = e3[k3]["sigma_lung_err_pct"]
-        dots(ax[0], [2 - i], [(v["mediana"], v["IC95"])], col, mk, lab)
+        dots(ax[0], [2 - i], [(v["median"], v["CI95"])], col, mk, lab)
     ax[0].set_yticks([2, 1, 0], [m[2] for m in meth])
     ax[0].set_title(t["pat"], loc="left", fontsize=8, fontweight="bold")
     style(ax[0], t["x_lung"])
-    sizes = [("mic", t["small"]), ("mediu", t["medium"]), ("mare", t["large"])]
+    sizes = [("small", t["small"]), ("medium", t["medium"]), ("large", t["large"])]
     base = [2, 1, 0]
     for (_, k4, lab, col, mk), off in zip(meth, (0.22, 0.0, -0.22)):
-        vals = [(e4[s]["doza_0.1"][k4]["eroare_plaman_pct"], e4[s]["doza_0.1"][k4]["eroare_plaman_IC95"])
+        vals = [(e4[s]["dose_0.1"][k4]["error_lung_pct"], e4[s]["dose_0.1"][k4]["error_lung_CI95"])
                 for s, _ in sizes]
         dots(ax[1], [b + off for b in base], vals, col, mk, lab)
     ax[1].set_yticks(base, [s[1] for s in sizes])
@@ -175,14 +154,14 @@ def fig2_lung(t, out):
 
 
 def fig3_dose(t, out):
-    rows = [(t["d50"], cmp(P4 + ("comparatie_original_vs_doza_50.json",))),
-            (t["d25"], cmp(P4 + ("comparatie_original_vs_doza_25.json",))),
-            (t["d10a"], cmp(P4 + ("comparatie_original_vs_doza_10.json",))),
-            (t["d10b"], cmp(P9 + ("comparatie_original_vs_E1_sino_d10_s2.json",))),
-            (t["x092"], cmp(P9 + ("comparatie_original_vs_E5_sino_d10_x092.json",))),
-            (t["x108"], cmp(P9 + ("comparatie_original_vs_E5_sino_d10_x108.json",))),
-            (t["m40"], cmp(P9 + ("comparatie_original_vs_E9_sino_40mAs.json",))),
-            (t["m20"], cmp(P9 + ("comparatie_original_vs_E9_sino_20mAs.json",)))]
+    rows = [(t["d50"], cmp(P4 + ("comparison_original_vs_dose_50.json",))),
+            (t["d25"], cmp(P4 + ("comparison_original_vs_dose_25.json",))),
+            (t["d10a"], cmp(P4 + ("comparison_original_vs_dose_10.json",))),
+            (t["d10b"], cmp(P9 + ("comparison_original_vs_E1_sino_d10_s2.json",))),
+            (t["x092"], cmp(P9 + ("comparison_original_vs_E5_sino_d10_x092.json",))),
+            (t["x108"], cmp(P9 + ("comparison_original_vs_E5_sino_d10_x108.json",))),
+            (t["m40"], cmp(P9 + ("comparison_original_vs_E9_sino_40mAs.json",))),
+            (t["m20"], cmp(P9 + ("comparison_original_vs_E9_sino_20mAs.json",)))]
     ys = [8.5, 7.5, 6.5, 5.5, 4, 3, 1.5, 0.5]
     cols = [BLUE] * 4 + [GRAY] * 2 + [ORANGE] * 2
     mks = ["o"] * 4 + ["^"] * 2 + ["s"] * 2
@@ -201,20 +180,20 @@ def fig3_dose(t, out):
 
 
 def fig4_core(t, out):
-    a7 = J(*(P7 + ("a7", "a7_straturi_experimente.json")))["perechi"]
-    rows = [("doza_10 -> E1_sino_d10_s2", t["e1"], GRAY, "o"),
-            ("doza_10 -> E2_nps_d10", t["e2n"], ORANGE, "s"),
-            ("doza_10 -> E2_alb_d10", t["e2w"], AQUA, "D"),
+    a7 = J(*(P7 + ("a7", "a7_strata_experiments.json")))["pairs"]
+    rows = [("dose_10 -> E1_sino_d10_s2", t["e1"], GRAY, "o"),
+            ("dose_10 -> E2_nps_d10", t["e2n"], ORANGE, "s"),
+            ("dose_10 -> E2_white_d10", t["e2w"], AQUA, "D"),
             ("E1_sino_d10_s2 -> E2R_nps_d10_s2", t["e2rn"], ORANGE, "s"),
-            ("E1_sino_d10_s2 -> E2R_alb_d10_s2", t["e2rw"], AQUA, "D"),
-            ("doza_10 -> E2L_nps_d10", t["e2ln"], ORANGE, "s"),
-            ("doza_10 -> E2L_alb_d10", t["e2lw"], AQUA, "D"),
-            ("doza_10 -> E2V_nps_d10", t["e2v"], ORANGE, "^")]
+            ("E1_sino_d10_s2 -> E2R_white_d10_s2", t["e2rw"], AQUA, "D"),
+            ("dose_10 -> E2L_nps_d10", t["e2ln"], ORANGE, "s"),
+            ("dose_10 -> E2L_white_d10", t["e2lw"], AQUA, "D"),
+            ("dose_10 -> E2V_nps_d10", t["e2v"], ORANGE, "^")]
     ys = [8, 6.6, 5.9, 4.5, 3.8, 2.4, 1.7, 0.3]
     fig, ax = plt.subplots(1, 2, figsize=(W, 3.7), sharey=True)
-    for a, strat, title in ((ax[0], "toate", t["all"]), (ax[1], "zgomot 10% <=150 HU", t["le150"])):
+    for a, stratum, title in ((ax[0], "all", t["all"]), (ax[1], "noise 10% <=150 HU", t["le150"])):
         for y, (k, _, c, m) in zip(ys, rows):
-            dots(a, [y], [(a7[k][strat]["delta"], a7[k][strat]["IC95"])], c, m)
+            dots(a, [y], [(a7[k][stratum]["delta"], a7[k][stratum]["CI95"])], c, m)
         for h in (7.3, 5.2, 3.1, 1.0):
             a.axhline(h, color=GRID, lw=0.8)
         a.set_title(title, loc="left", fontsize=8, fontweight="bold")
@@ -227,16 +206,16 @@ def fig4_core(t, out):
 
 
 def fig5_strata(t, out):
-    a6 = J(*(P7 + ("a6", "a6_straturi.json")))
-    a7 = J(*(P7 + ("a7", "a7_straturi_experimente.json")))["perechi"]["original -> E9_sino_20mAs"]
-    rows = [(t["bone"], a6["kernel"]["doza_10"]["BONE"], a7["kernel BONE"]),
-            (t["other"], a6["kernel"]["doza_10"]["altele"], a7["kernel altele"]),
-            (t["gt150"], a6["zgomot_simulat"]["doza_10"][">150 HU"], a7["zgomot 10% >150 HU"]),
-            (t["le150s"], a6["zgomot_simulat"]["doza_10"]["<=150 HU"], a7["zgomot 10% <=150 HU"])]
+    a6 = J(*(P7 + ("a6", "a6_strata.json")))
+    a7 = J(*(P7 + ("a7", "a7_strata_experiments.json")))["pairs"]["original -> E9_sino_20mAs"]
+    rows = [(t["bone"], a6["kernel"]["dose_10"]["BONE"], a7["kernel BONE"]),
+            (t["other"], a6["kernel"]["dose_10"]["others"], a7["other kernels"]),
+            (t["gt150"], a6["noise_simulated"]["dose_10"][">150 HU"], a7["noise 10% >150 HU"]),
+            (t["le150s"], a6["noise_simulated"]["dose_10"]["<=150 HU"], a7["noise 10% <=150 HU"])]
     base = [3, 2, 1, 0]
     fig, ax = plt.subplots(figsize=(W, 2.5))
-    dots(ax, [b + 0.15 for b in base], [(r[1]["delta_CPM"], r[1]["IC95"]) for r in rows], BLUE, "o", t["l10"])
-    dots(ax, [b - 0.15 for b in base], [(r[2]["delta"], r[2]["IC95"]) for r in rows], ORANGE, "s", t["l20"])
+    dots(ax, [b + 0.15 for b in base], [(r[1]["delta_CPM"], r[1]["CI95"]) for r in rows], BLUE, "o", t["l10"])
+    dots(ax, [b - 0.15 for b in base], [(r[2]["delta"], r[2]["CI95"]) for r in rows], ORANGE, "s", t["l20"])
     ax.set_yticks(base, [r[0] for r in rows])
     ax.axhline(1.5, color=GRID, lw=0.8)
     style(ax, t["x_strata"])
@@ -247,7 +226,7 @@ def fig5_strata(t, out):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--lang", choices=["ro", "en"], default="ro")
+    ap.add_argument("--lang", choices=["en"], default="en")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     t = T[a.lang]

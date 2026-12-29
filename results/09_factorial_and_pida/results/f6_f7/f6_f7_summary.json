@@ -1,0 +1,26 @@
+{
+ "n_patients": 40,
+ "methods": [
+  "M5",
+  "M1",
+  "M2",
+  "M3",
+  "M4",
+  "PIDA_original",
+  "PIDA_global",
+  "PIDA_lung"
+ ],
+ "gains": {
+  "M1": 1.1578733968161479,
+  "M2": 1.1442772677775481,
+  "M3": 1.098219871303519,
+  "M4": 1.0811325717511608,
+  "PIDA_global": 1.0179262518879963
+ },
+ "f6_rule": "Mayo RNR closest to the median of the 40",
+ "f6_patient": "C099",
+ "f6_rnr": 0.6157668135992125,
+ "rnr_median": 0.6171805737867375,
+ "check_max_diff_pp": 0.0,
+ "check_n": 320
+}

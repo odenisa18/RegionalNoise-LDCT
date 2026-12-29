@@ -5,13 +5,13 @@ Subgroups: size (3-<4, 4-<6, 6-<8, 8-<15, >=15 mm; no Lung-RADS categories assig
 manufacturer (GE / other), kernel (BONE / other), slice thickness (<=1 / 1.25-1.5 / >=2 mm); ABSOLUTE target dose
 f x mAs >= 10 vs < 10 mAs (at 6-40 mAs, "10 %" means 0.6-4 mAs, outside the validated range).
 Two measures, on the same scans and nodules at all doses:
-  1. sensitivity at threshold (fixed 0.4263 and, if A3 ran, per_fold and intern_comun = 0.4312, the main threshold),
+  1. sensitivity at threshold (fixed 0.4263 and, if A3 ran, per_fold and internal_pooled = 0.4312, the main threshold),
      difference from the original + paired CI;
   2. "subgroup CPM" (approximation without a fixed threshold): the thresholds at which ALL scans have 1/8 ... 8
      FP/scan, then the fraction of subgroup nodules above each, mean over the 7 points (all FPs are used).
 Bootstrap over scans (nodules of a scan stay together), 2000 replicates, same resamples for original and low dose.
 No multiple-comparison correction: the analysis is EXPLORATORY.
-Outputs in <rezultate/pas7/a2>: a2_subgrupuri.csv, a2_subgrupuri.json, a2_forest_<prag>.png.
+Outputs in <results/step7/a2>: a2_subgroups.csv, a2_subgroups.json, a2_forest_<threshold>.png.
 
   python a2_subgroups.py            # after A1 (ideally after A3); ~10-20 min, CPU
 """
@@ -22,10 +22,10 @@ import sys
 
 import numpy as np
 
-from nodule_common import (CONDS, FRAC, PAS5, PAS7, cluster_boot_index, load_annotations, load_candidates, load_scans,
+from nodule_common import (CONDS, FRAC, STEP5, STEP7, cluster_boot_index, load_annotations, load_candidates, load_scans,
                         load_thresholds, pct, per_scan_all, read_csv, thr_for, write_csv)
 
-OUT = os.path.join(PAS7, "a2")
+OUT = os.path.join(STEP7, "a2")
 FP_TARGETS = (0.125, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0)
 
 
@@ -47,11 +47,11 @@ def main():
     ap.add_argument("--bootstrap", type=int, default=2000)
     a = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
-    a1 = os.path.join(PAS7, "a1", "noduli_toate.csv")
+    a1 = os.path.join(STEP7, "a1", "nodules_all.csv")
     if not os.path.exists(a1):
         sys.exit(f"missing {a1}: run a1_lost_nodules.py first")
     rows = read_csv(a1)
-    meta_p = os.path.join(PAS5, "metadate_dicom.json")
+    meta_p = os.path.join(STEP5, "metadata_dicom.json")
     meta = json.load(open(meta_p)) if os.path.exists(meta_p) else {}
     if not meta:
         print(f"(no {meta_p}: the manufacturer/kernel/thickness/mAs subgroups are skipped)")
@@ -62,7 +62,7 @@ def main():
     cands = {c: load_candidates(c) for c in CONDS}
     per = per_scan_all(series, ann, exc, cands)
     thrs = load_thresholds()
-    thrs = {k: v for k, v in thrs.items() if k in ("fix", "per_fold", "intern_comun")}  # intern_comun = 0.4312, the main threshold (added 3 Dec 2026)
+    thrs = {k: v for k, v in thrs.items() if k in ("fix", "per_fold", "internal_pooled")}  # internal_pooled = 0.4312, the main threshold (added 3 Dec 2026)
 
     N = len(rows)
     nod_scan = np.array([sidx[r["seriesuid"]] for r in rows])
@@ -88,20 +88,20 @@ def main():
     mas = np.array([float(m(r["seriesuid"], "exposure_mas", np.nan) or np.nan) for r in rows])
     juxta = np.array([r.get("juxtapleural", "") for r in rows])
 
-    groups = [("toate", lambda c: np.ones(N, bool))]
+    groups = [("all", lambda c: np.ones(N, bool))]
     for lo, hi, name in [(3, 4, "3-<4 mm"), (4, 6, "4-<6 mm"), (6, 8, "6-<8 mm"), (8, 15, "8-<15 mm"), (15, 1e9, ">=15 mm")]:
-        groups.append((f"marime {name}", lambda c, lo=lo, hi=hi: (diam >= lo) & (diam < hi)))
-    groups += [("marime <6 mm", lambda c: diam < 6), ("marime >=6 mm", lambda c: diam >= 6)]
+        groups.append((f"size {name}", lambda c, lo=lo, hi=hi: (diam >= lo) & (diam < hi)))
+    groups += [("size <6 mm", lambda c: diam < 6), ("size >=6 mm", lambda c: diam >= 6)]
     if (juxta != "").any():
-        groups += [("juxtapleural", lambda c: juxta == "1"), ("ne-juxtapleural", lambda c: juxta == "0")]
+        groups += [("juxtapleural", lambda c: juxta == "1"), ("non-juxtapleural", lambda c: juxta == "0")]
     if meta:
-        groups += [("producator GE", lambda c: man == "GE"), ("producator altul", lambda c: man != "GE"),
-                   ("kernel BONE", lambda c: kern == "BONE"), ("kernel altul", lambda c: kern != "BONE"),
-                   ("sectiune <=1 mm", lambda c: thick <= 1.0),
-                   ("sectiune 1,25-1,5 mm", lambda c: (thick > 1.0) & (thick <= 1.5)),
-                   ("sectiune >=2 mm", lambda c: thick >= 2.0),
-                   ("doza tinta >=10 mAs", lambda c: FRAC[c] * mas >= 10.0),
-                   ("doza tinta <10 mAs", lambda c: FRAC[c] * mas < 10.0)]
+        groups += [("manufacturer GE", lambda c: man == "GE"), ("other manufacturer", lambda c: man != "GE"),
+                   ("kernel BONE", lambda c: kern == "BONE"), ("other kernel", lambda c: kern != "BONE"),
+                   ("slice <=1 mm", lambda c: thick <= 1.0),
+                   ("slice 1.25-1.5 mm", lambda c: (thick > 1.0) & (thick <= 1.5)),
+                   ("slice >=2 mm", lambda c: thick >= 2.0),
+                   ("target dose >=10 mAs", lambda c: FRAC[c] * mas >= 10.0),
+                   ("target dose <10 mAs", lambda c: FRAC[c] * mas < 10.0)]
 
     # per-nodule thresholds (fixed or per fold)
     thr_nod = {t: np.array([thr_for(v, f) for f in fold]) for t, v in thrs.items()}
@@ -127,45 +127,45 @@ def main():
             if g.sum() < 5:
                 continue
             gw = g.astype(float)
-            rec = {"subgrup": gname, "conditie": c, "n_noduli": int(g.sum()),
-                   "n_scanari": int(len(np.unique(nod_scan[g])))}
+            rec = {"subgroup": gname, "condition": c, "n_nodules": int(g.sum()),
+                   "n_scans": int(len(np.unique(nod_scan[g])))}
             for t in thr_nod:
                 h0, h1 = base["original"][0][t], base[c][0][t]
                 s0, s1 = wmean(h0, gw), wmean(h1, gw)
                 d = [wmean(b[c][0][t], wn * gw) - wmean(b["original"][0][t], wn * gw) for wn, b in boots]
                 rec.update({f"sens_original_{t}": s0, f"sens_{t}": s1, f"delta_sens_{t}": s1 - s0,
                             f"delta_sens_{t}_ci_lo": pct(d, 2.5), f"delta_sens_{t}_ci_hi": pct(d, 97.5),
-                            f"pierduti_{t}": int((h0 & ~h1 & g).sum()), f"recuperati_{t}": int((~h0 & h1 & g).sum())})
+                            f"lost_{t}": int((h0 & ~h1 & g).sum()), f"recovered_{t}": int((~h0 & h1 & g).sum())})
             c0 = wmean(base["original"][1].mean(1), gw)
             c1 = wmean(base[c][1].mean(1), gw)
             dc = [wmean(b[c][1].mean(1), wn * gw) - wmean(b["original"][1].mean(1), wn * gw) for wn, b in boots]
-            rec.update({"cpm_subgrup_original": c0, "cpm_subgrup": c1, "delta_cpm_subgrup": c1 - c0,
-                        "delta_cpm_subgrup_ci_lo": pct(dc, 2.5), "delta_cpm_subgrup_ci_hi": pct(dc, 97.5)})
+            rec.update({"cpm_subgroup_original": c0, "cpm_subgroup": c1, "delta_cpm_subgroup": c1 - c0,
+                        "delta_cpm_subgroup_ci_lo": pct(dc, 2.5), "delta_cpm_subgroup_ci_hi": pct(dc, 97.5)})
             out_rows.append(rec)
             res.setdefault(gname, {})[c] = rec
-    write_csv(os.path.join(OUT, "a2_subgrupuri.csv"), out_rows)
-    json.dump({"bootstrap": a.bootstrap, "praguri": list(thr_nod), "rezultate": res,
-               "nota": "exploratoriu, fara corectie pentru comparatii multiple; CPM de subgrup = aproximare"},
-              open(os.path.join(OUT, "a2_subgrupuri.json"), "w"), indent=1)
+    write_csv(os.path.join(OUT, "a2_subgroups.csv"), out_rows)
+    json.dump({"bootstrap": a.bootstrap, "thresholds": list(thr_nod), "results": res,
+               "note": "exploratory, no correction for multiple comparisons; subgroup CPM = approximation"},
+              open(os.path.join(OUT, "a2_subgroups.json"), "w"), indent=1)
 
     for t in thr_nod:
         print(f"\n[threshold {t}] sensitivity original -> dose, difference [paired 95% CI] | lost/recovered")
         for r in out_rows:
-            print(f"  {r['subgrup']:22s} {r['conditie']:8s} n={r['n_noduli']:4d}  {r[f'sens_original_{t}']:.3f} -> "
+            print(f"  {r['subgroup']:22s} {r['condition']:8s} n={r['n_nodules']:4d}  {r[f'sens_original_{t}']:.3f} -> "
                   f"{r[f'sens_{t}']:.3f}  {r[f'delta_sens_{t}']:+.3f} [{r[f'delta_sens_{t}_ci_lo']:+.3f}; "
-                  f"{r[f'delta_sens_{t}_ci_hi']:+.3f}]  {r[f'pierduti_{t}']}/{r[f'recuperati_{t}']}")
+                  f"{r[f'delta_sens_{t}_ci_hi']:+.3f}]  {r[f'lost_{t}']}/{r[f'recovered_{t}']}")
     print("\nSubgroup CPM (no fixed threshold), 10 % dose:")
     for r in out_rows:
-        if r["conditie"] == "doza_10":
-            print(f"  {r['subgrup']:22s} {r['cpm_subgrup_original']:.3f} -> {r['cpm_subgrup']:.3f} "
-                  f"({r['delta_cpm_subgrup']:+.3f} [{r['delta_cpm_subgrup_ci_lo']:+.3f}; {r['delta_cpm_subgrup_ci_hi']:+.3f}])")
+        if r["condition"] == "dose_10":
+            print(f"  {r['subgroup']:22s} {r['cpm_subgroup_original']:.3f} -> {r['cpm_subgroup']:.3f} "
+                  f"({r['delta_cpm_subgroup']:+.3f} [{r['delta_cpm_subgroup_ci_lo']:+.3f}; {r['delta_cpm_subgroup_ci_hi']:+.3f}])")
 
     try:
         import matplotlib
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
         for t in thr_nod:
-            sel = [r for r in out_rows if r["conditie"] == "doza_10"]
+            sel = [r for r in out_rows if r["condition"] == "dose_10"]
             fig, ax = plt.subplots(figsize=(7, 0.32 * len(sel) + 1.2))
             y = np.arange(len(sel))[::-1]
             ax.errorbar([r[f"delta_sens_{t}"] for r in sel], y,
@@ -173,7 +173,7 @@ def main():
                               [r[f"delta_sens_{t}_ci_hi"] - r[f"delta_sens_{t}"] for r in sel]],
                         fmt="o", color="#2a78d6", capsize=3)
             ax.axvline(0, color="#a3a29e", lw=1)
-            ax.set_yticks(y, [f"{r['subgrup']} (n={r['n_noduli']})" for r in sel], fontsize=8)
+            ax.set_yticks(y, [f"{r['subgroup']} (n={r['n_nodules']})" for r in sel], fontsize=8)
             ax.set(xlabel=f"sensitivity difference at 10 % (threshold {t}), paired 95 % CI")
             ax.spines[["top", "right"]].set_visible(False)
             fig.tight_layout()
@@ -181,7 +181,7 @@ def main():
             plt.close(fig)
     except Exception as e:  # noqa: BLE001
         print(f"(figure skipped: {e})")
-    print(f"\nScris: {OUT}/a2_subgrupuri.csv, a2_subgrupuri.json, a2_forest_*.png")
+    print(f"\nWritten: {OUT}/a2_subgroups.csv, a2_subgroups.json, a2_forest_*.png")
 
 
 if __name__ == "__main__":

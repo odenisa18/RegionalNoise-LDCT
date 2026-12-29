@@ -14,11 +14,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DET_CODE = os.path.join(HERE, "..", "..", "evaluation")  # froc_luna16.py (reproduces the official LUNA16 script)
 ANN = f"{HOME}/luna16_eval/evalfix/annotations"    # annotations.csv, annotations_excluded.csv
 
-ART = f"{HOME}/articol_zgomot"
-ORIG = f"{ART}/date/luna16_orig"                   # original LUNA16 CTs (.mhd + .raw)
-OUT = f"{ART}/rezultate/pas3"
+PROJECT = f"{HOME}/project"
+ORIG = f"{PROJECT}/data/luna16_orig"                   # original LUNA16 CTs (.mhd + .raw)
+OUT = f"{PROJECT}/results/step3"
 SIM_DIR = os.path.join(HERE, "..", "..", "simulator")
-CONFIG_ZGOMOT = os.path.join(HERE, "..", "..", "configs", "simulator_mayo_calibrated.json")
+CONFIG_NOISE = os.path.join(HERE, "..", "..", "configs", "simulator_mayo_calibrated.json")
 THRESHOLD = 0.4263   # operating threshold of the detector (pooled over the 10 folds)
 
 
@@ -40,7 +40,7 @@ def fold_entries(k):
 
 
 def cond_name(f):
-    return "original" if float(f) >= 1.0 else f"doza_{int(round(float(f) * 100))}"
+    return "original" if float(f) >= 1.0 else f"dose_{int(round(float(f) * 100))}"
 
 
 def load_selection(path):

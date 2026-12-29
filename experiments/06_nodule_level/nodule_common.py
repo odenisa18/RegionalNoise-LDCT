@@ -14,18 +14,18 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 P3 = os.path.normpath(os.path.join(HERE, "..", "03_luna16_detection"))
 sys.path.insert(0, P3)
-from common import (ANN, ART, CFG, CONFIG_ZGOMOT, DET_CODE, MODELS, ORIG, RESAMPLED_V4, SIM_DIR, SPLIT,  # noqa: E402,F401
+from common import (ANN, PROJECT, CFG, CONFIG_NOISE, DET_CODE, MODELS, ORIG, RESAMPLED_V4, SIM_DIR, SPLIT,  # noqa: E402,F401
                    THRESHOLD, T, stable, uid_of)
 
 sys.path.insert(0, DET_CODE)
 import froc_luna16 as fr  # noqa: E402
 
-PAS4 = f"{ART}/rezultate/pas4"
-PAS5 = f"{ART}/rezultate/pas5"
-PAS7 = f"{ART}/rezultate/pas7"
-A3_DIR = f"{PAS7}/a3_prag_per_fold"
-CONDS = ["original", "doza_50", "doza_25", "doza_10"]
-FRAC = {"original": 1.0, "doza_50": 0.5, "doza_25": 0.25, "doza_10": 0.1}
+STEP4 = f"{PROJECT}/results/step4"
+STEP5 = f"{PROJECT}/results/step5"
+STEP7 = f"{PROJECT}/results/step7"
+A3_DIR = f"{STEP7}/a3_threshold_per_fold"
+CONDS = ["original", "dose_50", "dose_25", "dose_10"]
+FRAC = {"original": 1.0, "dose_50": 0.5, "dose_25": 0.25, "dose_10": 0.1}
 # diameter groups aligned with the Lung-RADS solid-nodule cut-offs (6 / 8 / 15 mm); no categories assigned
 SIZE_BINS = [(3.0, 4.0, "3-<4 mm"), (4.0, 6.0, "4-<6 mm"), (6.0, 8.0, "6-<8 mm"), (8.0, 15.0, "8-<15 mm"),
              (15.0, 1e9, ">=15 mm")]
@@ -41,7 +41,7 @@ def size_bin(d):
 
 def load_scans():
     """The 888 scans with their test fold (from the step-4 selection)."""
-    p = os.path.join(PAS4, "selectii", "toate_888.json")
+    p = os.path.join(STEP4, "selections", "all_888.json")
     scans = json.load(open(p))["scans"]
     return [s["uid"] for s in scans], {s["uid"]: int(s["fold"]) for s in scans}
 
@@ -53,7 +53,7 @@ def load_annotations():
 
 
 def load_candidates(cond):
-    p = os.path.join(PAS4, cond, "detectie", "result_all.csv")
+    p = os.path.join(STEP4, cond, "detection", "result_all.csv")
     if not os.path.exists(p):
         sys.exit(f"missing {p} (step-4 results)")
     return fr.read_rows(p, ["coordX", "coordY", "coordZ", "probability"])
@@ -70,13 +70,13 @@ def best_score(v):
 
 
 def load_thresholds():
-    """Thresholds: 'fix' = 0.4263 (chosen on test, historical) and, if A3 ran, 'per_fold' and 'intern_comun'."""
+    """Thresholds: 'fix' = 0.4263 (chosen on test, historical) and, if A3 ran, 'per_fold' and 'internal_pooled'."""
     out = {"fix": {"type": "global", "value": THRESHOLD}}
-    p = os.path.join(A3_DIR, "praguri.json")
+    p = os.path.join(A3_DIR, "thresholds.json")
     if os.path.exists(p):
         j = json.load(open(p))
         out["per_fold"] = {"type": "fold", "value": {int(k): v for k, v in j["per_fold"].items()}}
-        out["intern_comun"] = {"type": "global", "value": j["intern_comun"]}
+        out["internal_pooled"] = {"type": "global", "value": j["internal_pooled"]}
     return out
 
 

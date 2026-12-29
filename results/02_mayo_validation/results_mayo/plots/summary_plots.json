@@ -1,0 +1,92 @@
+{
+ "n_patients": 40,
+ "noise_level_err_pct_median": {
+  "0.5": -12.329405014059162,
+  "0.25": -10.998066821827818,
+  "0.1": -7.687783962741224
+ },
+ "noise_level_abs_err_pct_median": {
+  "0.5": 12.329405014059162,
+  "0.25": 10.998066821827818,
+  "0.1": 9.1055340566231
+ },
+ "noise_level_share_within_10pct": {
+  "0.5": 0.4,
+  "0.25": 0.425,
+  "0.1": 0.575
+ },
+ "nps_fmean_err_pct_median": -2.2371053299234944,
+ "nps_fmean_abs_err_pct_median": 2.2371053299234944,
+ "nps_fmed_err_pct_median": -2.1002905143050645,
+ "nps_fmed_abs_err_pct_median": 2.1002905143050645,
+ "nps_fmean_share_within_5pct": 0.925,
+ "nps_curve_correlation_median": 0.9745318870615285,
+ "brightness_diff_tissue_hu_median": 1.6396991237998009,
+ "brightness_diff_lung_hu_median": -1.7371349334716797,
+ "anisotropy_err_pct_median": -8.097514193622622,
+ "anisotropy_mayo_median": 0.8986362523785297,
+ "profile_shape_rms_pct_median": 3.30334251170615,
+ "agreement_noise_level_10pct": {
+  "n": 40,
+  "median_pct": -7.687783962741224,
+  "median_ci95_pct": [
+   -9.467333639258097,
+   -4.070654383660549
+  ],
+  "bland_altman_bias_pct": -4.24070371601627,
+  "bland_altman_loa95_pct": [
+   -19.82514394301097,
+   14.373050053071147
+  ],
+  "tost_margin_pct": 10.0,
+  "tost_ci90_mean_pct": [
+   -6.357125537067299,
+   -1.945911929255062
+  ],
+  "tost_equivalent": true
+ },
+ "agreement_nps_fmean": {
+  "n": 38,
+  "median_pct": -2.2371053299234944,
+  "median_ci95_pct": [
+   -2.66069776075018,
+   -1.8573287847258868
+  ],
+  "bland_altman_bias_pct": -2.3519314397256186,
+  "bland_altman_loa95_pct": [
+   -4.609723983451963,
+   -0.04069920189856413
+  ],
+  "tost_margin_pct": 5.0,
+  "tost_ci90_mean_pct": [
+   -2.667573059137174,
+   -2.0535977004839445
+  ],
+  "tost_equivalent": true
+ },
+ "agreement_nps_fmed": {
+  "n": 38,
+  "median_pct": -2.1002905143050645,
+  "median_ci95_pct": [
+   -2.3408697706421178,
+   -1.852805601210672
+  ],
+  "bland_altman_bias_pct": -2.106719584957395,
+  "bland_altman_loa95_pct": [
+   -4.2200847168442746,
+   0.053276535978419304
+  ],
+  "tost_margin_pct": 5.0,
+  "tost_ci90_mean_pct": [
+   -2.3978432929885884,
+   -1.8243496153710792
+  ],
+  "tost_equivalent": true
+ },
+ "note_50_25": "at 50 % and 25 % the reference is the Mayo noise rescaled with the quantum-only rule (Li et al. 2026); with electronic noise present this rule overstates the noise at these doses, so a small negative error there is expected and is not part of the verdict",
+ "verdict": {
+  "1_same_noise_level (median error <= 10 % at 10 %)": true,
+  "2_same_texture (mean and median NPS frequency, median error <= 5 %)": true,
+  "3_same_brightness (median difference <= 5 HU, tissue and lung)": true
+ }
+}

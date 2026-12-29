@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Compares the detector between two conditions (e.g. original vs doza_10) on the SAME scans:
+"""Compares the detector between two conditions (e.g. original vs dose_10) on the SAME scans:
   1. CPM and sensitivity at 1 FP/scan per condition (froc_luna16.py);
   2. CPM difference with a 95 % CI by PAIRED bootstrap over scans (same resampled scans for both, 10,000 replicates);
   3. fate of each nodule at the operating threshold (0.4263): kept / lost / recovered / missed in both;
   4. false alarms per scan at the same threshold.
-Writes comparatie_<a>_vs_<b>.json and .png in <out>.
+Writes comparison_<a>_vs_<b>.json and .png in <out>.
 
-  python compare_conditions.py --selectie selectie_50.json --conditii original doza_10
+  python compare_conditions.py --selection selection_50.json --conditions original dose_10
 """
 import argparse
 import json
@@ -32,25 +32,25 @@ def nodule_hits(annots, cands, thr):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--selectie", required=True)
-    ap.add_argument("--conditii", nargs=2, default=["original", "doza_10"])
+    ap.add_argument("--selection", required=True)
+    ap.add_argument("--conditions", nargs=2, default=["original", "dose_10"])
     ap.add_argument("--out", default=OUT)
     ap.add_argument("--bootstrap", type=int, default=10000)
-    ap.add_argument("--prag", type=float, default=THRESHOLD)
+    ap.add_argument("--threshold", type=float, default=THRESHOLD)
     a = ap.parse_args()
-    series = [s["uid"] for s in load_selection(a.selectie)]
+    series = [s["uid"] for s in load_selection(a.selection)]
     ann = fr.read_rows(os.path.join(ANN, "annotations.csv"), ["coordX", "coordY", "coordZ", "diameter_mm"])
     exc = fr.read_rows(os.path.join(ANN, "annotations_excluded.csv"), ["coordX", "coordY", "coordZ", "diameter_mm"])
     per, res, cands = {}, {}, {}
-    for c in a.conditii:
-        p = os.path.join(a.out, c, "detectie", "result_all.csv")
+    for c in a.conditions:
+        p = os.path.join(a.out, c, "detection", "result_all.csv")
         if not os.path.exists(p):
-            sys.exit(f"missing {p}: run detect.py --conditie {c}")
+            sys.exit(f"missing {p}: run detect.py --condition {c}")
         cands[c] = fr.read_rows(p, ["coordX", "coordY", "coordZ", "probability"])
         res[c], _, per[c] = fr.evaluate(ann, exc, cands[c], series, n_boot=0)
-        fp_thr = sum(sum(1 for v in per[c][s][1] if v >= a.prag) for s in series) / len(series)
+        fp_thr = sum(sum(1 for v in per[c][s][1] if v >= a.threshold) for s in series) / len(series)
         res[c]["fp_per_scan_at_threshold"] = fp_thr
-    A, B = a.conditii
+    A, B = a.conditions
     rng = np.random.default_rng(0)
     idx = np.arange(len(series))
     d = []
@@ -67,19 +67,19 @@ def main():
     fate = {"kept": 0, "lost": 0, "recovered": 0, "missed_both": 0}
     lost_list = []
     for s in series:
-        ha = nodule_hits(ann.get(s, []), cands[A].get(s, []), a.prag)
-        hb = nodule_hits(ann.get(s, []), cands[B].get(s, []), a.prag)
+        ha = nodule_hits(ann.get(s, []), cands[A].get(s, []), a.threshold)
+        hb = nodule_hits(ann.get(s, []), cands[B].get(s, []), a.threshold)
         for j, (x, y) in enumerate(zip(ha, hb)):
             k = "kept" if x and y else "lost" if x else "recovered" if y else "missed_both"
             fate[k] += 1
             if k == "lost":
                 lost_list.append({"seriesuid": s, "nodule": j, "diameter_mm": ann[s][j][3]})
-    summary = {"conditions": a.conditii, "n_scans": len(series), "threshold": a.prag,
+    summary = {"conditions": a.conditions, "n_scans": len(series), "threshold": a.threshold,
                A: res[A], B: res[B],
                "delta_CPM": float(res[B]["CPM"] - res[A]["CPM"]),
                "delta_CPM_95CI_paired_bootstrap": [float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5))],
                "bootstrap_repeats": a.bootstrap, "nodule_fate_at_threshold": fate, "lost_nodules": lost_list}
-    name = f"comparatie_{A}_vs_{B}"
+    name = f"comparison_{A}_vs_{B}"
     json.dump(summary, open(os.path.join(a.out, name + ".json"), "w"), indent=1)
     ci = summary["delta_CPM_95CI_paired_bootstrap"]
     print(f"\n{len(series)} scans, {res[A]['n_nodules']} nodules")
@@ -91,7 +91,7 @@ def main():
     print(f"  CPM difference ({B} - {A}): {summary['delta_CPM']:+.3f} [paired 95% CI {ci[0]:+.3f}; {ci[1]:+.3f}] -> "
           + ("REAL difference (the interval excludes 0)" if ci[0] > 0 or ci[1] < 0 else
              f"not distinguishable from zero on {len(series)} scans"))
-    print(f"  nodules at threshold {a.prag}: kept {fate['kept']}, LOST {fate['lost']}, recovered "
+    print(f"  nodules at threshold {a.threshold}: kept {fate['kept']}, LOST {fate['lost']}, recovered "
           f"{fate['recovered']}, missed in both {fate['missed_both']}")
     try:
         import matplotlib
@@ -113,7 +113,7 @@ def main():
         ax[1].bar(labels, vals, color=["#1baf7a", "#eb6834", "#2a78d6", "#a3a29e"])
         for i, v in enumerate(vals):
             ax[1].text(i, v, str(v), ha="center", va="bottom")
-        ax[1].set(title=f"Nodule fate at threshold {a.prag} ({A} -> {B})", ylabel="nodules")
+        ax[1].set(title=f"Nodule fate at threshold {a.threshold} ({A} -> {B})", ylabel="nodules")
         for x in ax:
             x.spines[["top", "right"]].set_visible(False)
         fig.tight_layout()

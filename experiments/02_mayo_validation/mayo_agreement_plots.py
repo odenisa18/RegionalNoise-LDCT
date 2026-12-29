@@ -7,12 +7,12 @@ data, Yu et al. 2012). They are pixel-aligned, so
         noise_ours = our_simulator(full_dose) - full_dose   (what we added, starting from the same image)
 The two noise images are compared, patient by patient, on patients NOT used for calibration.
 
-  Figure 1  grafic1_cat_zgomot.png        HOW MUCH noise
+  Figure 1  plot1_how_much_noise.png        HOW MUCH noise
       left : noise level (sigma, soft tissue) per patient, Mayo vs ours, at 10 % dose; band = +-10 %
       right: error of our noise level at 50 %, 25 % and 10 % dose. At 10 % the reference is the Mayo image itself;
              at 50 % and 25 % it is the Mayo noise rescaled by sqrt((1/f - 1) / (1/0.1 - 1))  (Li et al. 2026,
              arXiv 2603.19651: quantum noise variance is proportional to 1/dose).
-  Figure 2  grafic2_ce_fel_de_zgomot.png  WHAT KIND of noise (texture)
+  Figure 2  plot2_what_kind_of_noise.png  WHAT KIND of noise (texture)
       left : noise power spectrum (NPS, AAPM TG-233, 64x64 ROIs), mean over patients, Mayo vs ours; white noise is
              drawn as the "wrong answer" for contrast
       right: NPS average frequency per patient, Mayo vs ours; band = +-5 %
@@ -21,9 +21,9 @@ The metrics are the two used in the literature to validate dose simulators: nois
 frequency (Alsaihati et al., Med Phys 2025; Yu et al. 2012; Won Kim & Kim 2014).
 
 Usage (GPU):
-  CUDA_VISIBLE_DEVICES=2 python mayo_agreement_plots.py --mayo <date/mayo_chest> --out rezultate_mayo
-  python mayo_agreement_plots.py --out rezultate_mayo --doar-grafice            # redraw from the saved numbers
-  python mayo_agreement_plots.py --out rezultate_mayo --doar-grafice --limba en  # English labels (paper)
+  CUDA_VISIBLE_DEVICES=2 python mayo_agreement_plots.py --mayo <data/mayo_chest> --out results_mayo
+  python mayo_agreement_plots.py --out results_mayo --plots-only            # redraw from the saved numbers
+  python mayo_agreement_plots.py --out results_mayo --plots-only --lang en  # English labels (paper)
 """
 import argparse
 import json
@@ -40,35 +40,6 @@ DOSES = (0.5, 0.25, 0.1)
 GRAY, BLUE, ORANGE, BAND = "#52514e", "#2a78d6", "#eb6834", "#e4e3df"
 
 TXT = {
-    "ro": {
-        "f1a_title": "Cât zgomot, la 10 % din doză",
-        "f1a_x": "zgomot adăugat de Mayo (HU)",
-        "f1a_y": "zgomot adăugat de simulatorul nostru (HU)",
-        "patient": "un pacient",
-        "band10": "±10 %",
-        "band5": "±5 %",
-        "identical": "identic",
-        "med_err": "eroare mediană",
-        "within": "pacienți în",
-        "f1b_title": "Eroarea nivelului de zgomot, pe doze",
-        "f1b_y": "simulatorul nostru față de referință (%)",
-        "ref_mayo": "față de\nimaginea Mayo",
-        "ref_scaled": "față de zgomotul\nMayo rescalat",
-        "median": "mediana",
-        "f2a_title": "Ce fel de zgomot (textura), la 10 % din doză",
-        "f2a_x": "frecvență spațială (1/mm)   ← zgomot grosier · zgomot fin →",
-        "f2a_y": "spectrul de putere al zgomotului (normalizat)",
-        "mayo": "Mayo 10 % (referință)",
-        "ours": "simulatorul nostru",
-        "white": "zgomot alb (exemplu greșit)",
-        "spread": "între pacienți (10–90 %)",
-        "f2b_title": "Frecvența medie a zgomotului, pe pacient",
-        "f2b_x": "Mayo (1/mm)",
-        "f2b_y": "simulatorul nostru (1/mm)",
-        "sup1": "Graficul 1 · Același NIVEL de zgomot?   ({n} pacienți{which})",
-        "sup2": "Graficul 2 · Aceeași TEXTURĂ de zgomot?   ({n} pacienți{which})",
-        "which": {"validare": " nefolosiți la reglare", "calibrare": " de reglare", "toti": ""},
-    },
     "en": {
         "f1a_title": "Noise level at 10 % dose",
         "f1a_x": "added noise, Mayo (HU)",
@@ -96,7 +67,7 @@ TXT = {
         "f2b_y": "our simulator (1/mm)",
         "sup1": "Figure 1 · Same noise LEVEL?   ({n} {which}patients)",
         "sup2": "Figure 2 · Same noise TEXTURE?   ({n} {which}patients)",
-        "which": {"validare": "held-out ", "calibrare": "calibration ", "toti": ""},
+        "which": {"validation": "held-out ", "calibration": "calibration ", "all": ""},
     },
 }
 
@@ -118,7 +89,7 @@ def compute(a, cfg, cfg_path):
     from compare_with_mayo import Patient, split_patients
 
     pats, calib_ids, valid_ids = split_patients(a.mayo)
-    ids = {"validare": valid_ids, "calibrare": calib_ids, "toti": pats}[a.set]
+    ids = {"validation": valid_ids, "calibration": calib_ids, "all": pats}[a.set]
     if a.limit:
         ids = ids[: a.limit]
     if not ids:
@@ -142,7 +113,7 @@ def compute(a, cfg, cfg_path):
         # realisation per dose
         sinos, calib = sim.project_volume(p.full, p.sp[0], p.sp[1], log=lambda *_: None)
         for frac in DOSES:
-            img = sim.add_noise(p.full, sinos, calib["I0"], frac, p.sp[0], p.sp[1], stable_seed(pid, "grafice", frac))
+            img = sim.add_noise(p.full, sinos, calib["I0"], frac, p.sp[0], p.sp[1], stable_seed(pid, "plots", frac))
             m = p.m(img)
             row["sigma_ours"][str(frac)] = m["sigma_tissue"]
             row["sigma_ref"][str(frac)] = ref["sigma_tissue"] * scale_to_dose(frac)
@@ -155,7 +126,7 @@ def compute(a, cfg, cfg_path):
                             "bias_lung_hu": m["bias_lung"] - ref["bias_lung"],
                             "filter": calib["filter"]["chosen"]})
             del img
-        w = sim.add_noise_image_domain(p.full, DOSE_MAYO, p.sp[0], p.sp[1], stable_seed(pid, "grafice-alb"), "white")
+        w = sim.add_noise_image_domain(p.full, DOSE_MAYO, p.sp[0], p.sp[1], stable_seed(pid, "plots-white"), "white")
         row["nps_white"] = p.m(w)["nps"]
         del w, p, sinos
         torch.cuda.empty_cache()
@@ -164,7 +135,7 @@ def compute(a, cfg, cfg_path):
         print(f"  [{i}/{len(ids)}] {pid}: Mayo noise {row['sigma_mayo']:.1f} HU, ours {row['sigma_ours'][k]:.1f} HU "
               f"({pct(row['sigma_ours'][k], row['sigma_mayo']):+.1f} %) | mean frequency {row['fmean_mayo']:.3f} vs "
               f"{row['fmean_ours']:.3f} /mm ({pct(row['fmean_ours'], row['fmean_mayo']):+.1f} %) | "
-              f"filtru {row['filter']} | {time.time() - t0:.0f} s", flush=True)
+              f"filter {row['filter']} | {time.time() - t0:.0f} s", flush=True)
     if not rows:
         sys.exit("no patient could be processed")
     return {"version": SIMULATOR_VERSION, "set": a.set, "config_path": cfg_path, "slices_per_patient": a.nz,
@@ -245,10 +216,10 @@ def summarise(data):
                        "2026); with electronic noise present this rule overstates the noise at these doses, so a "
                        "small negative error there is expected and is not part of the verdict")
     s["verdict"] = {
-        "1_acelasi_nivel_de_zgomot (eroare mediana <= 10 % la 10 %)": s["noise_level_abs_err_pct_median"][k10] <= 10.0,
-        "2_aceeasi_textura (frecventa medie si mediana NPS, eroare mediana <= 5 %)":
+        "1_same_noise_level (median error <= 10 % at 10 %)": s["noise_level_abs_err_pct_median"][k10] <= 10.0,
+        "2_same_texture (mean and median NPS frequency, median error <= 5 %)":
             s["nps_fmean_abs_err_pct_median"] <= 5.0 and s["nps_fmed_abs_err_pct_median"] <= 5.0,
-        "3_aceeasi_luminozitate (diferenta mediana <= 5 HU, tesut si plaman)":
+        "3_same_brightness (median difference <= 5 HU, tissue and lung)":
             abs(s["brightness_diff_tissue_hu_median"]) <= 5.0 and abs(s["brightness_diff_lung_hu_median"]) <= 5.0,
     }
     return s, err, e_fmean
@@ -263,7 +234,7 @@ def draw(data, out, lang):
     n = len(rows)
     s, err, e_fmean = summarise(data)
     k10 = str(DOSE_MAYO)
-    which = T["which"].get(data.get("set", "toti"), "")
+    which = T["which"].get(data.get("set", "all"), "")
     plt.rcParams.update({"font.size": 11, "axes.titlesize": 12, "axes.titleweight": "bold"})
 
     def clean(ax):
@@ -311,7 +282,7 @@ def draw(data, out, lang):
     clean(ax[1])
     fig.suptitle(T["sup1"].format(n=n, which=which),fontsize=13.5, fontweight="bold", x=0.02, ha="left")
     fig.tight_layout(rect=(0, 0, 1, 0.95))
-    p1 = os.path.join(out, "grafic1_cat_zgomot.png")
+    p1 = os.path.join(out, "plot1_how_much_noise.png")
     fig.savefig(p1, dpi=160)
     plt.close(fig)
 
@@ -346,14 +317,14 @@ def draw(data, out, lang):
                    f"{T['med_err']} {s['nps_fmean_err_pct_median']:+.1f} %\n{inside}/{n} {T['within']} ±5 %")
     fig.suptitle(T["sup2"].format(n=n, which=which),fontsize=13.5, fontweight="bold", x=0.02, ha="left")
     fig.tight_layout(rect=(0, 0, 1, 0.95))
-    p2 = os.path.join(out, "grafic2_ce_fel_de_zgomot.png")
+    p2 = os.path.join(out, "plot2_what_kind_of_noise.png")
     fig.savefig(p2, dpi=160)
     plt.close(fig)
     return s, p1, p2
 
 
 def report(s, out, p1, p2):
-    with open(os.path.join(out, "rezumat_grafice.json"), "w") as fh:
+    with open(os.path.join(out, "summary_plots.json"), "w") as fh:
         json.dump(s, fh, indent=1)
     k = s["noise_level_err_pct_median"]
     print(f"\nSUMMARY ({s['n_patients']} patients)")
@@ -386,42 +357,42 @@ def report(s, out, p1, p2):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--mayo", help="folder made by download_mayo.py")
-    ap.add_argument("--out", default="rezultate_mayo", help="same folder as for compare_with_mayo.py")
-    ap.add_argument("--config", help="default: <out>/calibrare/config_calibrat_mayo.json")
-    ap.add_argument("--set", choices=["validare", "calibrare", "toti"], default="validare",
-                    help="validare = patients not used for calibration (default)")
+    ap.add_argument("--out", default="results_mayo", help="same folder as for compare_with_mayo.py")
+    ap.add_argument("--config", help="default: <out>/calibration/config_calibrated_mayo.json")
+    ap.add_argument("--set", choices=["validation", "calibration", "all"], default="validation",
+                    help="validation = patients not used for calibration (default)")
     ap.add_argument("--nz", type=int, default=48, help="central slices per patient")
     ap.add_argument("--limit", type=int, default=0, help="only the first N patients (quick test)")
     ap.add_argument("--device", default="cuda")
-    ap.add_argument("--limba", choices=["ro", "en"], default="ro", help="label language (en for the paper)")
-    ap.add_argument("--doar-grafice", action="store_true", help="redraw the plots from date_grafice.json, no GPU")
+    ap.add_argument("--lang", choices=["en"], default="en", help="label language")
+    ap.add_argument("--plots-only", action="store_true", help="redraw the plots from plot_data.json, no GPU")
     a = ap.parse_args()
 
-    out = os.path.join(a.out, "grafice")
+    out = os.path.join(a.out, "plots")
     os.makedirs(out, exist_ok=True)
-    cache = os.path.join(out, "date_grafice.json")
-    if a.doar_grafice:
+    cache = os.path.join(out, "plot_data.json")
+    if a.plots_only:
         if not os.path.exists(cache):
-            sys.exit(f"{cache} does not exist: run first without --doar-grafice")
+            sys.exit(f"{cache} does not exist: run first without --plots-only")
         data = json.load(open(cache))
     else:
         if not a.mayo:
             sys.exit("missing --mayo <Mayo data folder>")
-        cfg_path = a.config or os.path.join(a.out, "calibrare", "config_calibrat_mayo.json")
+        cfg_path = a.config or os.path.join(a.out, "calibration", "config_calibrated_mayo.json")
         cfg = None
         if os.path.exists(cfg_path):
             cfg = json.load(open(cfg_path))
             cfg.pop("_calibration_info", None)
         else:
             print(f"WARNING: {cfg_path} does not exist -> using the default, UNcalibrated settings. "
-                  f"Run compare_with_mayo.py --mode calibrare first.")
+                  f"Run compare_with_mayo.py --mode calibration first.")
             cfg_path = None
         t0 = time.time()
         data = compute(a, cfg, cfg_path)
         with open(cache, "w") as fh:
             json.dump(data, fh, default=float)
-        print(f"Date salvate: {cache}  ({(time.time() - t0) / 60:.1f} min)")
-    s, p1, p2 = draw(data, out, a.limba)
+        print(f"Data saved: {cache}  ({(time.time() - t0) / 60:.1f} min)")
+    s, p1, p2 = draw(data, out, a.lang)
     report(s, out, p1, p2)
 
 

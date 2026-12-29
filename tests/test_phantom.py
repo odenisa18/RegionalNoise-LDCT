@@ -60,7 +60,7 @@ def erode(mask, r):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="rezultate_test_fantoma")
+    ap.add_argument("--out", default="results_test_phantom")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--reps", type=int, default=4, help="noise realisations per condition")
     ap.add_argument("--i0", type=float, default=2e5, help="true photons per unattenuated ray (centre)")
@@ -171,7 +171,7 @@ def main():
         results[ph_name] = r
         images = {"truth": truth, "original": orig, "inserted_0.1": ins[0.1][0].cpu().numpy(),
                   "direct_0.1": direct[0.1][0].cpu().numpy()}
-        np.savez_compressed(os.path.join(a.out, f"imagini_{ph_name}.npz"), **images)
+        np.savez_compressed(os.path.join(a.out, f"images_{ph_name}.npz"), **images)
 
     # T7: electronic noise + angular tube-current modulation, both known (chest phantom). The "scanner" acquires
     # with Poisson counts + Gaussian electronic noise and a per-view tube current; the simulator gets the same
@@ -231,7 +231,7 @@ def main():
     sec = ch["seconds_forward_1slice"] + ch["seconds_fbp_1slice"]
     res["budget_note"] = (f"~{sec:.2f} s per slice for projection + one noise reconstruction (first call includes "
                           f"warm-up); LUNA16 has 227,225 slices")
-    with open(os.path.join(a.out, "rezultate_test_fantoma.json"), "w") as fh:
+    with open(os.path.join(a.out, "results_test_phantom.json"), "w") as fh:
         json.dump(res, fh, indent=1)
 
     print(f"FBP scale factor: {fb.scale:.4f} (expected close to 1)")
@@ -280,7 +280,7 @@ def main():
         ax[0].set_title("Chest phantom: noise level")
         ax[0].legend(fontsize=8, frameon=False)
         ax[0].spines[["top", "right"]].set_visible(False)
-        im = np.load(os.path.join(a.out, "imagini_chest.npz"))
+        im = np.load(os.path.join(a.out, "images_chest.npz"))
         ax[1].imshow(np.hstack([im["inserted_0.1"], im["direct_0.1"]]), cmap="gray", vmin=-400, vmax=400)
         ax[1].set_title("10% dose: inserted (left) vs direct scan (right)")
         ax[1].axis("off")
@@ -292,8 +292,8 @@ def main():
         ax[2].legend(frameon=False)
         ax[2].spines[["top", "right"]].set_visible(False)
         fig.tight_layout()
-        fig.savefig(os.path.join(a.out, "test_fantoma.png"), dpi=150)
-        print(f"Figure: {os.path.join(a.out, 'test_fantoma.png')}")
+        fig.savefig(os.path.join(a.out, "test_phantom.png"), dpi=150)
+        print(f"Figure: {os.path.join(a.out, 'test_phantom.png')}")
     except Exception as e:  # noqa: BLE001
         print(f"(figure skipped: {e})")
 

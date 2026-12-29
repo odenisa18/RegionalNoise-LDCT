@@ -11,7 +11,7 @@ Common elements:
 
 ## E2L: lung-matched image-domain comparator (fixed 3 Dec 2026, before running)
 
-- **Quantity:** ΔCPM(E2L NPS − doza_10), in the ≤150 HU stratum and on all 888 scans.
+- **Quantity:** ΔCPM(E2L NPS − dose_10), in the ≤150 HU stratum and on all 888 scans.
 - **Reference:** the same difference for E2, which is −0.0306 [−0.0392; −0.0185] at ≤150 HU and −0.0482 on all
   scans.
 - **Ratio:** R = ΔCPM(E2L) / ΔCPM(E2), computed per stratum.
@@ -23,7 +23,7 @@ Common elements:
 | Difference disappears | 95 % CI contains 0 | E2 does not independently support a texture effect; the message rests on the lung excess |
 | (opposite) NPS less harmful | lower 95 % CI > 0 | reported as such; the texture claim is withdrawn |
 
-White noise (E2L white − doza_10) is reported descriptively, with no test. E2L alone does not establish a causal
+White noise (E2L white − dose_10) is reported descriptively, with no test. E2L alone does not establish a causal
 mechanism: after lung matching, the comparators' tissue noise is lower than ours (about 0.75–0.80×), so a different
 variable changes.
 
@@ -41,8 +41,8 @@ exploratory.
 
 ## E2V: image-domain comparator with a local variance map (fixed 9 Dec 2026, before running)
 
-- **Quantity:** Δ_V = ΔCPM(E2V − doza_10), in the ≤150 HU stratum.
-- **Ratio:** R = Δ_V / Δ_E2, with Δ_E2 = −0.0306 (E2 NPS − doza_10, same stratum).
+- **Quantity:** Δ_V = ΔCPM(E2V − dose_10), in the ≤150 HU stratum.
+- **Ratio:** R = Δ_V / Δ_E2, with Δ_E2 = −0.0306 (E2 NPS − dose_10, same stratum).
 
 | Result | Criterion | Permitted interpretation |
 |---|---|---|
@@ -58,7 +58,7 @@ The following are reported descriptively:
 ## R6: sensitivity to the Mayo region masks (fixed 28 Dec 2026, variants added 29 Dec 2026, before running)
 
 The rule is stated in the docstring of `09_factorial_and_pida/r6_mask_sensitivity.py` and stored in the output
-(`data_regulii`, `regula`). The Table 4 conclusion counts as stable if every variant meets all three criteria:
+(`rule_date`, `rule`). The Table 4 conclusion counts as stable if every variant meets all three criteria:
 
 - **C1:** median RNR error ≥ +10 % for M1 and for M2.
 - **C2:** |median RNR error| ≤ 10 % for M3, M4 and M5.

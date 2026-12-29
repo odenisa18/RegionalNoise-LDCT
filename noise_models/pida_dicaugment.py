@@ -21,7 +21,7 @@ import os
 
 import numpy as np
 
-KERNELE = ["b10f", "b20f", "b22f", "b26f", "b30f", "b31f", "b35f", "b36f", "b40f", "b41f", "b43f", "b45f", "b46f",
+KERNELS = ["b10f", "b20f", "b22f", "b26f", "b30f", "b31f", "b35f", "b36f", "b40f", "b41f", "b43f", "b45f", "b46f",
            "b50f", "b60f", "b70f", "b75f", "b80f", "bone", "boneplus", "chest", "detail", "edge", "lung", "soft",
            "standard"]
 
@@ -33,9 +33,9 @@ def load_kernel(kdir, name):
 def map_kernel(k):
     """DICOM kernel of the scan -> DICaugment name; returns (name, exact?). Unsupported kernels -> 'standard'."""
     s = str(k or "").strip().lower().replace("'", "").replace("[", "").replace("]", "").split(",")[0].strip()
-    if s in KERNELE:
+    if s in KERNELS:
         return s, True
-    for cand in KERNELE:            # e.g. "b30f/2" or "b45f smooth"
+    for cand in KERNELS:            # e.g. "b30f/2" or "b45f smooth"
         if s.startswith(cand):
             return cand, True
     return "standard", False
