@@ -39,6 +39,7 @@ It does **not** contain:
 | `tests/` | Tests on digital phantoms (no patient data) |
 | `results/` | Archived JSON/CSV summaries used in the paper and out-of-fold detector predictions |
 | `scripts/` | `run_on_free_gpu.sh`: runs a command on the GPU with the most free memory and retries if it fails |
+| `supplementary/` | Supplementary Material 1 (dated protocol, extended methods, all result tables) and 2 (CLAIM 2024 checklist) of the preprint |
 
 ### Where each component is
 
@@ -124,7 +125,7 @@ The detector is trained once and then frozen. Every condition below is run with 
 | Phantoms, 100 realizations | — | `01_phantoms/e4_phantom_monte_carlo.py`, `e4b_variability.py` | Fig. 2b |
 | Mayo validation, M5 | — | `02_mayo_validation/compare_with_mayo.py`, `mayo_agreement_plots.py` | Table 4 |
 | Mayo validation, M1–M4 and PIDA | — | `02_mayo_validation/e3_calibrated_comparators.py`, `09_factorial_and_pida/r5_mayo_image_models.py`, `e2p2_mayo_pida.py`, `f6_f7_mayo_figures.py` | Table 4, Figs. 2a, 3, 4 |
-| Mask sensitivity | — | `09_factorial_and_pida/r6_mask_sensitivity.py` | Limitations, ESM |
+| Mask sensitivity, 30 configurations | — | `09_factorial_and_pida/r6_mask_sensitivity.py`; results in `02_mayo_validation/results_mayo/r6_masks/` | Sections 2.5, 3.1; Limitations |
 | Relative dose 50/25/10 % | `dose_50`, `dose_25`, `dose_10` | `03_luna16_detection/generate_doses.py`, `detect.py`, `compare_conditions.py`; `04_dose_levels/run_dose_levels.py` | Table 5, Fig. 5 |
 | Second realization; fixed exposure | `E1_sino_d10_s2`; `E9_sino_40mAs`, `E9_sino_20mAs` | `07_control_experiments/run_experiments.py` | Fig. 5 |
 | Amplitude ±8 % | `E5_sino_d10_x092`, `E5_sino_d10_x108` | `07_control_experiments/run_e5_e2l.py` | Fig. 5 |

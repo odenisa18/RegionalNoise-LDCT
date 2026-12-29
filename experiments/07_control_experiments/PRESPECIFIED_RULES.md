@@ -39,6 +39,10 @@ the result against E1, the second realization of our simulator. None of these re
 Each hypothesis is tested once, with no alternative variant. If H1 is not confirmed, the main message is reported as
 exploratory.
 
+Note added 29 Dec 2026, the rule above is unchanged: "none of these realizations had been seen" refers to the
+comparison between models. E1 had already been compared with `dose_10` in the stability experiment (step 9), but
+not with any image-domain model; the paper states this.
+
 ## E2V: image-domain comparator with a local variance map (fixed 9 Dec 2026, before running)
 
 - **Quantity:** Δ_V = ΔCPM(E2V − dose_10), in the ≤150 HU stratum.
