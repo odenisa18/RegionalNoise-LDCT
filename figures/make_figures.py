@@ -9,7 +9,8 @@ Fig2  lung noise error: (a) Mayo, 40 patients, M5, M1-M4, PIDA (R5, E2P.2); (b) 
 Fig6  CPM difference vs M5: initial comparison, replication, lung matching, local map, factorial design
       (R3/R4, mean of two realizations) and PIDA (E2P.3); all scans and the <=150 HU stratum.
 Fig3  Mayo slice C099 (rule fixed in advance: RNR closest to the median), same window and scale for all models;
-      bottom row: 96 x 96-pixel detail centred on the centroid of the lung mask in the left half of the image.
+      third row: 96 x 96-pixel detail centred on the centroid of the lung mask in the left half of the image;
+      fourth row (added 29 Dec 2026): the same detail of the added noise, on the same [-500, 500] HU scale.
 Fig4  absolute and normalised radial NPS, lung/tissue noise ratio and z-correlation (f7_curves.json).
 Fig7  FROC curves from the out-of-fold predictions (results/predictions/step4); the CPM of each curve is checked
       against the R1 audit (audit_conditions.csv) before drawing.
@@ -40,7 +41,7 @@ T = {
         "dec": ".", "a": "(a)", "b": "(b)", "c": "(c)", "d": "(d)",
         "M5": "M5, virtual sinogram", "M1": "M1, white uniform", "M2": "M2, NPS uniform",
         "M3": "M3, white + local map", "M4": "M4, NPS + local map", "PG": "PIDA, global matching",
-        "PL": "PIDA, lung matching", "Mayo": "Mayo reference (10 %)", "full": "Full dose",
+        "PL": "PIDA, lung matching", "Mayo": "Mayo reference (10 %)", "full": "Original",
         "small": "Small phantom", "medium": "Medium phantom", "large": "Large phantom",
         "x_lung": "Lung noise error vs reference (%)",
         "x_core": "CPM difference vs virtual-sinogram simulation (95 % CI)",
@@ -49,7 +50,7 @@ T = {
         "r_e1": "M5, realization 2", "r_e2n": "M2", "r_e2w": "M1", "r_e2v": "M4 (1 realization)",
         "r_pg": "global matching", "r_pl": "lung matching",
         "le150": "Simulated noise ≤150 HU (593)", "all": "All scans (888)",
-        "img": "Image", "res": "Added noise", "zoom": "Detail",
+        "img": "Image", "res": "Added noise", "zoom": "Detail", "zres": "Noise detail",
         "nps_abs": "NPS (HU² mm²)", "nps_norm": "Normalized NPS (mm²)", "freq": "Spatial frequency (mm$^{-1}$)",
         "rnr": "Lung / soft-tissue noise ratio", "lag": "Distance along z (slices)",
         "zc": "Correlation along z",
@@ -204,8 +205,8 @@ def fig6_ct(t, out, name):
     cy = min(max(cy, half), full.shape[0] - half)
     cx = min(max(cx, half), full.shape[1] - half)
     zc = (slice(cy - half, cy + half), slice(cx - half, cx + half))
-    fig, ax = plt.subplots(3, n, figsize=(W, cw * (2 * asp + 1) + 0.6),
-                           gridspec_kw={"height_ratios": [asp, asp, 1]})
+    fig, ax = plt.subplots(4, n, figsize=(W, cw * (2 * asp + 2) + 0.7),
+                           gridspec_kw={"height_ratios": [asp, asp, 1, 1]})
     ax[0, 0].imshow(np.clip(full[crop], lo, hi), cmap="gray", vmin=lo, vmax=hi, interpolation="nearest")
     g = (np.clip(full[crop], lo, hi) - lo) / (hi - lo)
     rgb = np.repeat(g[..., None], 3, axis=2)  # blending done here (EPS has no transparency)
@@ -217,11 +218,18 @@ def fig6_ct(t, out, name):
     ax[0, 0].add_patch(plt.Rectangle((cx - half - x0, cy - half - y0), 2 * half, 2 * half, fill=False,
                                      edgecolor=(0.95, 0.75, 0.10), lw=0.8))
     ax[2, 0].imshow(np.clip(full[zc], lo, hi), cmap="gray", vmin=lo, vmax=hi, interpolation="nearest")
+    # row 4, column 1: the regions in the detail, same colours as in row 2
+    g2 = (np.clip(full[zc], lo, hi) - lo) / (hi - lo)
+    rgb2 = np.repeat(g2[..., None], 3, axis=2)
+    for m, col in ((z["lung"][zc], (0.16, 0.47, 0.84)), (z["tissue"][zc], (0.92, 0.41, 0.20))):
+        rgb2[m] = 0.45 * rgb2[m] + 0.55 * np.asarray(col)
+    ax[3, 0].imshow(rgb2, interpolation="nearest")
     for j, (k, img) in enumerate(cols, start=1):
         ax[0, j].imshow(np.clip(img[crop], lo, hi), cmap="gray", vmin=lo, vmax=hi, interpolation="nearest")
         im = ax[1, j].imshow((img - full)[crop], cmap="gray", vmin=-rlim, vmax=rlim, interpolation="nearest")
         ax[2, j].imshow(np.clip(img[zc], lo, hi), cmap="gray", vmin=lo, vmax=hi, interpolation="nearest")
-        title = {"Mayo": "Mayo 10 %", "PIDA_global": "PIDA glob."}.get(k, k)
+        ax[3, j].imshow((img - full)[zc], cmap="gray", vmin=-rlim, vmax=rlim, interpolation="nearest")
+        title = {"Mayo": ("Mayo 10 %" if t["dec"] == "," else "Ref. 10 %"), "PIDA_global": "PIDA glob."}.get(k, k)
         ax[0, j].set_title(title, fontsize=7)
         d = (img - full)
         print(f"  Fig6 {k:12s} lung noise SD {d[z['lung']].std():6.1f} HU, tissue {d[z['tissue']].std():6.1f} HU")
@@ -233,6 +241,7 @@ def fig6_ct(t, out, name):
     ax[0, 0].set_ylabel(t["img"], fontsize=7)
     ax[1, 0].set_ylabel(t["res"], fontsize=7)
     ax[2, 0].set_ylabel(t["zoom"], fontsize=7)
+    ax[3, 0].set_ylabel(t["zres"], fontsize=7)
     fig.subplots_adjust(left=0.03, right=0.93, top=0.93, bottom=0.01, wspace=0.04, hspace=0.10)
     pos = ax[1, n - 1].get_position()
     cax = fig.add_axes([0.945, pos.y0, 0.012, pos.height])

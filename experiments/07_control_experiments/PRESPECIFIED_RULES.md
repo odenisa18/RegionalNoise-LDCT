@@ -6,7 +6,7 @@ This repository was created later, so its git history does not timestamp them.
 Common elements:
 - CPM differences use a paired bootstrap over scans (2000 replicates).
 - The strata are computed by `06_nodule_level/a7_strata_experiments.py`.
-- "≤150 HU" is the stratum of 593 scans whose simulated noise at 10 % dose is at most 150 HU (measured in
+- "≤150 HU" is the stratum of 593 scans whose simulated noise at 10 % of the original exposure is at most 150 HU (measured in
   `05_natural_noise/a5a_measure_simulated_noise.py`). "All" is the 888 scans.
 
 ## E2L: lung-matched image-domain comparator (fixed 3 Dec 2026, before running)
@@ -69,3 +69,26 @@ The rule is stated in the docstring of `09_factorial_and_pida/r6_mask_sensitivit
 - **C3:** min(M1, M2) − max(M3, M4) ≥ 10 percentage points.
 
 All failing variants are reported.
+
+## E-C1, E-C2, E-M1: clipping audit, common clipping convention, Mayo annotations (fixed 29 Dec 2026, before running)
+
+These three audits were requested by the supervisor on 29 Dec 2026. Their scan selection, stop checks and rules are
+stated in the docstrings of the scripts in `09_factorial_and_pida/` and were written before any of them was run.
+
+- **E-C1** (`ec1_chain_mayo.py`, `ec1_chain_luna16.py`, shared code in `ec1_common.py`): descriptive, no detector. The
+  regional noise of M1–M5 and PIDA is measured at five stages: generated noise (G), after the −1024 HU floor (F),
+  int16 storage (Q), resampling (R) and detector input after the [−1024, 300] HU window (D). On LUNA16 the 182 scans
+  are fixed in advance (strata of the article, order of crc32 of the UID).
+- **Rule for raising E-C2 to P0**, evaluated by `ec1_chain_luna16.py --analysis` on the ≤150 HU scans at the detector
+  input (D). E-C2 becomes P0 if any of the following holds:
+  - **(a)** the median lung SD ratio M2 / M5 is below 1.15;
+  - **(b)** the median RNR of M2 is within 10 % of the median RNR of M5;
+  - **(c)** M4 is no longer closer to M5 than M2 in lung (median |lung SD error vs M5| of M4 ≥ that of M2).
+- **E-C2** (`ec2_common_clipping.py`): the detector on M2, M4 and M5 stored without the early floor. The same noise
+  fields are used and the amplitude is not refitted; the detector window still clips every model. The output is CPM
+  per condition and the change of each contrast, with a patient bootstrap (2000 replicates, seed 4, as R4).
+- **E-M1, stage A** (`em1_mayo_annotation_audit.py`): an audit of the Mayo chest lesion annotations. One slice
+  convention is chosen for all lesions, by image contrast. Fixed for stage B:
+  - the LUNA16-trained detector is applied unchanged, with all 10 fold models reported;
+  - CPM/FROC is computed only if the audit shows the annotations can be treated as complete for false-positive
+    counting.

@@ -57,7 +57,7 @@ def source(*rel):
 # readable names of the LUNA16 conditions (code name kept in the tables for traceability)
 COND = {
     "original": "Original scans",
-    "dose_50": "M5, 50\\% of the dose", "dose_25": "M5, 25\\%", "dose_10": "M5, 10\\%",
+    "dose_50": "M5, 50\\% of the original exposure", "dose_25": "M5, 25\\%", "dose_10": "M5, 10\\%",
     "E1_sino_d10_s2": "M5, 10\\%, second realization",
     "E2_white_d10": "M1, tissue-matched (initial)", "E2_nps_d10": "M2, tissue-matched (initial)",
     "E2R_white_d10_s2": "M1, replication", "E2R_nps_d10_s2": "M2, replication",
@@ -131,7 +131,7 @@ table("Configuration of the simulator (M5) used in all experiments, after calibr
            + f"{ci_['dose']}; tissue-noise error of the chosen configuration on these patients: {n(ci_['chosen_row']['sigma_err_pct'], 2)}\\%.")
 T[-1] = "\\par\\smallskip{\\scriptsize\\raggedright Source: " + pth("configs/simulator_mayo_calibrated.json") + ".\\par}\\medskip\n\n"
 SEEDS = [
-    ("Relative doses 50/25/10\\% (M5)", "(UID, \\texttt{pas3}, $f$)"),
+    ("Relative exposures 50/25/10\\% (M5)", "(UID, \\texttt{pas3}, $f$)"),
     ("Second realization at 10\\% (M5)", "(UID, \\texttt{E1s2}, 0.1)"),
     ("Tissue-matched M2 / M1, initial", "(UID, \\texttt{E2nps} / \\texttt{E2alb}, $f'$)"),
     ("Tissue-matched M2 / M1, replication", "(UID, \\texttt{E2nps\\_s2} / \\texttt{E2alb\\_s2}, $f'$)"),
@@ -158,7 +158,7 @@ ph = tp["phantoms"]
 section("Automated implementation tests")
 T.append("The pass criteria of the tests below are written in the header of \\texttt{tests/test\\_phantom.py} and were "
          f"fixed before the test was run. Digital phantoms, true incident flux $I_0={tp['true_I0']:.0f}$, "
-         f"{tp['reps']} realizations per dose.\n\n")
+         f"{tp['reps']} realizations per exposure fraction.\n\n")
 rows = []
 v = tp["verdict"]
 rows.append([ "T0", "Noise-free reconstruction, mean in a water ROI within $\\pm5$\\,HU of the truth",
@@ -175,7 +175,7 @@ rows.append(["T3", "Non-incremental variant of the initial plan: excess noise as
 rows.append(["T4", "Radial NPS of inserted vs direct noise (water, 25\\%): correlation $\\ge0.98$, median frequency within 5\\%",
              "r = " + n(ph["water"]["T4_nps_correlation"], 4) + ", $f_{50}$ " + n(ph["water"]["T4_fmed_err_pct"], 2) + "\\%",
              yes(v["T4_nps_corr_ge_0.98_and_fmed_within_5pct"])])
-rows.append(["T5", "At full dose nothing is added", "max $|$difference$|$ " + n(ph["water"]["T5_full_dose_max_abs_diff_hu"], 1) + " HU",
+rows.append(["T5", "At the original exposure ($f=1$) nothing is added", "max $|$difference$|$ " + n(ph["water"]["T5_full_dose_max_abs_diff_hu"], 1) + " HU",
              yes(v["T5_full_dose_returns_original"])])
 rows.append(["T6", "Integral of the 2D NPS equals the pixel variance within 2\\%", "ratio " + n(ph["water"]["T6_nps_integral_over_variance"], 4),
              yes(v["T6_nps_integral_equals_variance_within_2pct"])])
@@ -195,7 +195,7 @@ table("Implementation tests of the simulator on digital phantoms (T0--T7)", "tab
 # ============================================================================================ phantoms E4 / E4b
 e4 = load("01_phantoms/results_e4/e4_summary.json")
 section("Phantom study with 100 realizations (E4) and source of the realization variability (E4b)")
-T.append(f"{e4['reps']} realizations per dose and phantom size; true $I_0={e4['true_I0']:.0f}$. The criterion fixed before running "
+T.append(f"{e4['reps']} realizations per exposure fraction and phantom size; true $I_0={e4['true_I0']:.0f}$. The criterion fixed before running "
          "was a soft-tissue noise error of at most 5\\% in absolute value. Limit of the phantoms, as recorded in the result file: "
          + esc(e4["limit"]) + ".\n\n")
 rows = []
@@ -206,9 +206,10 @@ for size, sd in e4["sizes"].items():
                      n(s["error_tissue_pct"], 2) + " " + ci(s["error_tissue_CI95"], 2),
                      n(s["error_lung_pct"], 2) + " " + ci(s["error_lung_CI95"], 2),
                      n(s["ratio_variability_vs_direct"], 2), n(s["nps2d_correlation"], 4)])
-table("E4: error of the simulated noise relative to direct low-dose simulation (mean over 100 realizations, 95\\% CI)",
+table("E4: error of the simulated noise relative to direct acquisition at the reduced exposure (mean over 100 "
+      "realizations, 95\\% percentile bootstrap CI of the mean, 2000 resamples of the realizations)",
       "tab:e4", "@{}l l r l l r r@{}",
-      "Phantom & Dose & $\\sigma_\\text{direct}$ tissue (HU) & Tissue error (\\%) & Lung error (\\%) & SD ratio vs direct & 2D NPS corr.",
+      "Phantom & Exposure & $\\sigma_\\text{direct}$ tissue (HU) & Tissue error (\\%) & Lung error (\\%) & SD ratio vs direct & 2D NPS corr.",
       rows, ["01_phantoms/results_e4/e4_summary.json"],
       note="Verdict stored in the file: soft-tissue criterion met in all cells: " + yes(e4["verdict"]["amplitude_tissue_le_5pct"])
            + "; noise-free control identical: " + yes(e4["verdict"]["control_without_noise_identical"]) + ".")
@@ -230,7 +231,7 @@ for size, sd in e4b["sizes"].items():
 crit = e4b["criterion"]
 table("E4b: spread of the soft-tissue noise between realizations, relative to direct simulation, with $I_0$ estimated from "
       "each noisy realization or set to its true value", "tab:e4b", "@{}l l l l l r r@{}",
-      "Phantom & $I_0$ error (\\%) & Dose & SD ratio, $I_0$ estimated & SD ratio, true $I_0$ & Bias, est.\\ (\\%) & Bias, true (\\%)",
+      "Phantom & $I_0$ error (\\%) & Exposure & SD ratio, $I_0$ estimated & SD ratio, true $I_0$ & Bias, est.\\ (\\%) & Bias, true (\\%)",
       rows, ["01_phantoms/results_e4b/e4b_summary.json"],
       note="Criterion fixed in the script header on 3 Dec 2026, before running (medium and large phantoms): met in "
            + str(sum(bool(x) for x in crit.values())) + " of " + str(len(crit)) + " cells; verdict: " + esc(e4b["verdict_hypothesis_I0"]) + ".")
@@ -353,7 +354,7 @@ for grp, lab in (("kernel", "Kernel"), ("dose_target", "Target exposure"), ("noi
                 rows.append([lab, dk.replace("dose_", "") + "\\%", esc(sk), str(sv["n_scans"]), str(sv["n_nodules"]),
                              n(sv["delta_CPM"], 4) + " " + ci(sv["CI95"])])
 table("Change in CPM relative to the original scans, by acquisition stratum, and the difference between strata (M5, relative "
-      "doses)", "tab:a6", "@{}l l l r r l@{}", "Stratification & Dose & Stratum & Scans & Nodules & $\\Delta$CPM [95\\% CI]", rows,
+      "exposures)", "tab:a6", "@{}l l l r r l@{}", "Stratification & Exposure & Stratum & Scans & Nodules & $\\Delta$CPM [95\\% CI]", rows,
       ["06_nodule_level/results/a6/a6_strata.json"], note="Note stored in the file: " + esc(a6["note"]) + ".")
 
 r4 = load("09_factorial_and_pida/results/paper1/r4_contrasts/r4_contrasts.json")
@@ -368,7 +369,7 @@ for st, sv in r4["factorial"].items():
                      n(pr["a"]["estimate"], 4) + " " + ci(pr["a"]["CI95"]) if "a" in pr else "--",
                      n(pr["b"]["estimate"], 4) + " " + ci(pr["b"]["CI95"]) if "b" in pr else "--"])
         first = False
-table("Factorial contrasts at 10\\% of the dose, by stratum: mean of the two realizations and each realization "
+table("Factorial contrasts at 10\\% of the original exposure, by stratum: mean of the two realizations and each realization "
       "(paired bootstrap, 95\\% CI)", "tab:factorial_all", "@{}l l l l l@{}",
       "Stratum (scans) & Contrast & Mean of realizations & Realization 1 & Realization 2", rows,
       ["09_factorial_and_pida/results/paper1/r4_contrasts/r4_contrasts.json"], size="\\tiny",
@@ -418,7 +419,7 @@ for st, sv in ca.items():
                      n(mv["mean_before"], 2), n(mv["mean_after"], 2), n(mv["sd_before"], 1), n(mv["sd_after"], 1),
                      n(mv["asym_after"], 3)])
         first = False
-table("Noise added by M1--M5 at 10\\% of the dose before and after clipping at $-1024$\\,HU (realization 1): fraction of "
+table("Noise added by M1--M5 at 10\\% of the original exposure before and after clipping at $-1024$\\,HU (realization 1): fraction of "
       "clipped voxels, mean and standard deviation of the added noise (HU) and asymmetry after clipping", "tab:clip",
       "@{}l l r r r r r r@{}", "Stratum (scans) & Model, region & Clipped (\\%) & Mean before & Mean after & SD before & SD after & Asymmetry",
       rows, ["09_factorial_and_pida/results/paper1/r3_factorial/audit_ceiling_a_summary.json",
@@ -470,11 +471,83 @@ for sg, sv in a2["results"].items():
     rows.append([esc(sg), str(d["n_nodules"]), n(d["sens_original_internal_pooled"], 3), n(d["sens_internal_pooled"], 3),
                  n(d["delta_sens_internal_pooled"], 3) + " [" + n(d["delta_sens_internal_pooled_ci_lo"], 3) + "; "
                  + n(d["delta_sens_internal_pooled_ci_hi"], 3) + "]", str(d["lost_internal_pooled"]), str(d["recovered_internal_pooled"])])
-table("Nodule subgroups at 10\\% of the dose (M5, common threshold " + n(a9["thresholds"]["internal_pooled"], 4)
+table("Nodule subgroups at 10\\% of the original exposure (M5, common threshold " + n(a9["thresholds"]["internal_pooled"], 4)
       + "): sensitivity, its change (95\\% CI), lost and recovered nodules", "tab:a2", "@{}l r r r l r r@{}",
       "Subgroup & Nodules & Sens.\\ original & Sens.\\ 10\\% & $\\Delta$ sensitivity & Lost & Recovered", rows,
       ["06_nodule_level/results/a2/a2_subgroups.json", "06_nodule_level/results/a2/a2_subgroups.csv"],
       note="The same file contains the results at 50\\% and 25\\%, at the per-fold thresholds and at 0.4263.")
+
+# ============================================================================================ subsequent analyses
+section("Descriptive analyses added on 29 Dec 2026")
+T.append("These analyses were requested after the review of the preprint draft and have no decision rule; they use "
+         "results that already existed (predictions and Mayo NPS curves) and do not change any pre-specified result.\n\n")
+r10 = load("09_factorial_and_pida/results/paper1/r10_recovery/r10_recovery.json")
+rows = []
+for st, sv in r10["strata"].items():
+    first = True
+    for key, lab in (("R_mean", "$R$, mean of the realizations"), ("R_average_of_ratios", "$R$, average of the two ratios"),
+                     ("R_a", "$R$, realization 1"), ("R_b", "$R$, realization 2"),
+                     ("M2-M5_mean", "M2 $-$ M5, mean"), ("A_NPS_mean", "$A_\\text{NPS}$, mean"),
+                     ("M4-M5_a", "M4 $-$ M5, realization 1"), ("M4-M5_b", "M4 $-$ M5, realization 2"),
+                     ("M4-M5_mean", "M4 $-$ M5, mean"), ("M4single-M5a", "M4, one realization (other field) $-$ M5")):
+        v = sv[key]
+        rows.append([(esc(st) + f" ({sv['n_scans']})") if first else "", lab, n(v["estimate"], 4), ci(v["CI95"]),
+                     ci(v["p0.5_p99.5"])])
+        first = False
+    dm = sv["denominator_mean"]
+    rows.append(["", "Denominator $C_5-C_2$, mean: replicates $\\le0$ / $<$" + n(r10["small_denominator"], 3) + " / minimum",
+                 str(dm["n_le_0"]) + " / " + str(dm["n_below_small"]) + " / " + n(dm["min"], 4), "", ""])
+table(f"Fraction of the difference M2 $-$ M5 recovered by the local map, $R=(C_4-C_2)/(C_5-C_2)$, at 10\\% of the original "
+      f"exposure ({r10['bootstrap']} paired resamples of the {r10['unit']}s, seed {r10['seed']}; the whole FROC curve is "
+      "recomputed in each)", "tab:r10", "@{}l p{0.36\\linewidth} r l l@{}",
+      "Stratum (scans) & Quantity & Estimate & 95\\% CI & 99\\% range", rows,
+      ["09_factorial_and_pida/results/paper1/r10_recovery/r10_recovery.json"], size="\\tiny",
+      note="$R$ is the fraction of an observed discrepancy recovered by one intervention, not a causal share. Replicates with a "
+           "small denominator are counted, not removed. The run of M4 with one realization used a random field different "
+           "from those of the factorial design.")
+
+r11 = load("09_factorial_and_pida/results/paper1/r11_nps/r11_nps.json")
+MET = [("radial_corr", "Correlation of the radial NPS", 3), ("variance_ratio", "NPS integral, model / reference", 3),
+       ("peak_ratio_abs", "Peak, absolute NPS, model / reference", 3), ("peak_ratio_norm", "Peak, normalized NPS, model / reference", 3),
+       ("peak_f_diff", "Peak frequency, model $-$ reference (mm$^{-1}$)", 3), ("mean_f_err_pct", "Mean frequency error (\\%)", 2),
+       ("wasserstein_mm-1", "Wasserstein distance (mm$^{-1}$)", 4), ("total_variation", "Total variation distance", 3)]
+for b in r11["bands_mm-1"]:
+    bl = f"{b[0]:g}--" + (f"{b[1]:g}" if b[1] is not None else "end")
+    MET.append((f"band_power_err_pct[{bl.replace('--', '-')}]", f"Band {bl} mm$^{{-1}}$, power error (\\%)", 1))
+    MET.append((f"band_share_diff_pp[{bl.replace('--', '-')}]", f"Band {bl} mm$^{{-1}}$, share difference (p.p.)", 2))
+MET.append(("tissue_sd_ratio", "SD in the soft-tissue mask, model / reference", 3))
+mods = list(r11["models"])
+rows = []
+for k, lab, d in MET:
+    rows.append([lab] + [n(r11["models"][m][k]["median"], d) + " [" + n(r11["models"][m][k]["p10"], d) + "; "
+                         + n(r11["models"][m][k]["p90"], d) + "]" for m in mods])
+table(f"NPS shape metrics of the Mayo validation against the reference: median over {r11['n_patients']} patients "
+      "[10th; 90th percentiles], from the radial NPS of the $64\\times64$ regions inside the body, "
+      f"{r11['n_bins']} common bins up to {r11['f_last_bin']:g}\\,mm$^{{-1}}$", "tab:r11",
+      "@{}p{0.2\\linewidth} " + " ".join(["l"] * len(mods)) + "@{}",
+      "Metric & " + " & ".join(esc(m.replace("_global", " global")) for m in mods), rows,
+      ["09_factorial_and_pida/results/paper1/r11_nps/r11_nps.json"], size="\\tiny",
+      note="Power error: absolute NPS in the band, model / reference $-1$; share difference: share of the band in the "
+           "normalized NPS (weights $\\mathrm{NPS}(f)\\,2\\pi f$), model $-$ reference. The NPS regions are not the "
+           "soft-tissue mask of the noise error; the SD ratio in that mask is given for reference only.")
+
+r12 = load("09_factorial_and_pida/results/paper1/r12_pida_kernels/r12_pida_kernels.json")
+rows = []
+for st, sv in r12["strata"].items():
+    first = True
+    for ck, cv in sv.items():
+        if ck in ("n_scans", "n_nodules"):
+            continue
+        rows.append([(esc(st) + f" ({sv['n_scans']} scans, {sv['n_nodules']} nodules)") if first else "", esc(ck),
+                     n(cv["estimate"], 4) + " " + ci(cv["CI95"])])
+        first = False
+fb = ", ".join(f"{esc(k)} {v}" for k, v in r12["fallback_dicom_kernels"].items())
+table(f"PIDA restricted to the {r12['n_exact']} scans whose DICOM kernel has an exact equivalent in DICaugment, and on all "
+      f"scans (CPM difference from M5 at 10\\%; {r12['bootstrap']} paired resamples of the {r12['unit']}s, seed {r12['seed']})",
+      "tab:r12", "@{}p{0.34\\linewidth} l l@{}", "Scans & Comparison & $\\Delta$CPM [95\\% CI]", rows,
+      ["09_factorial_and_pida/results/paper1/r12_pida_kernels/r12_pida_kernels.json"], size="\\tiny",
+      note=f"{r12['n_standard_fallback']} scans received the \\texttt{{standard}} kernel (DICOM kernels: {fb}); by stratum: "
+           + ", ".join(f"{esc(k)} {v}" for k, v in r12["n_fallback_by_stratum"].items()) + ".")
 
 # ============================================================================================ natural noise
 nn = load("05_natural_noise/results/dose_natural_v2.json")
