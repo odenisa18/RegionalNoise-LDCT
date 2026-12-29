@@ -39,7 +39,7 @@ It does **not** contain:
 | `tests/` | Tests on digital phantoms (no patient data) |
 | `results/` | Archived JSON/CSV summaries used in the paper and out-of-fold detector predictions |
 | `scripts/` | `run_on_free_gpu.sh`: runs a command on the GPU with the most free memory and retries if it fails |
-| `supplementary/` | Supplementary Material 1 (dated protocol, extended methods, all result tables) and 2 (CLAIM 2024 checklist) of the preprint |
+| `supplementary/` | Supplementary Material 1 (dated protocol, extended methods, all result tables) and 2 (CLAIM 2024 checklist) of the preprint; `make_esm1_tables.py` regenerates the result tables of Supplementary Material 1 from `results/` (`python supplementary/make_esm1_tables.py . esm1_tables.tex`) |
 
 ### Where each component is
 
