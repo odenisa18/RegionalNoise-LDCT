@@ -8,7 +8,8 @@ Fig2 lung noise error, Fig3 CT slice, Fig4 NPS, Fig5 dose levels, Fig6 model com
 Fig2  lung noise error: (a) Mayo, 40 patients, M5, M1-M4, PIDA (R5, E2P.2); (b) phantoms (E4).
 Fig6  CPM difference vs M5: initial comparison, replication, lung matching, local map, factorial design
       (R3/R4, mean of two realizations) and PIDA (E2P.3); all scans and the <=150 HU stratum.
-Fig3  Mayo slice C099 (rule fixed in advance: RNR closest to the median), same window and scale for all models.
+Fig3  Mayo slice C099 (rule fixed in advance: RNR closest to the median), same window and scale for all models;
+      bottom row: 96 x 96-pixel detail centred on the centroid of the lung mask in the left half of the image.
 Fig4  absolute and normalised radial NPS, lung/tissue noise ratio and z-correlation (f7_curves.json).
 Fig7  FROC curves from the out-of-fold predictions (results/predictions/step4); the CPM of each curve is checked
       against the R1 audit (audit_conditions.csv) before drawing.
@@ -48,7 +49,7 @@ T = {
         "r_e1": "M5, realization 2", "r_e2n": "M2", "r_e2w": "M1", "r_e2v": "M4 (1 realization)",
         "r_pg": "global matching", "r_pl": "lung matching",
         "le150": "Simulated noise ≤150 HU (593)", "all": "All scans (888)",
-        "img": "Image", "res": "Added noise",
+        "img": "Image", "res": "Added noise", "zoom": "Detail",
         "nps_abs": "NPS (HU² mm²)", "nps_norm": "Normalized NPS (mm²)", "freq": "Spatial frequency (mm$^{-1}$)",
         "rnr": "Lung / soft-tissue noise ratio", "lag": "Distance along z (slices)",
         "zc": "Correlation along z",
@@ -195,7 +196,16 @@ def fig6_ct(t, out, name):
     n = len(cols) + 1
     asp = (y1 - y0) / (x1 - x0)
     cw = (W - 0.35) / n
-    fig, ax = plt.subplots(2, n, figsize=(W, 2 * cw * asp + 0.55))
+    # detail: a 96 x 96-pixel square centred on the centroid of the lung mask in the left half of the image (rule)
+    half = 48
+    left = z["lung"].copy()
+    left[:, full.shape[1] // 2:] = False
+    cy, cx = (int(round(v.mean())) for v in np.nonzero(left))
+    cy = min(max(cy, half), full.shape[0] - half)
+    cx = min(max(cx, half), full.shape[1] - half)
+    zc = (slice(cy - half, cy + half), slice(cx - half, cx + half))
+    fig, ax = plt.subplots(3, n, figsize=(W, cw * (2 * asp + 1) + 0.6),
+                           gridspec_kw={"height_ratios": [asp, asp, 1]})
     ax[0, 0].imshow(np.clip(full[crop], lo, hi), cmap="gray", vmin=lo, vmax=hi, interpolation="nearest")
     g = (np.clip(full[crop], lo, hi) - lo) / (hi - lo)
     rgb = np.repeat(g[..., None], 3, axis=2)  # blending done here (EPS has no transparency)
@@ -204,9 +214,13 @@ def fig6_ct(t, out, name):
     ax[1, 0].imshow(rgb, interpolation="nearest")
     ax[0, 0].set_title(t["full"], fontsize=7)
     ax[1, 0].set_title("ROI" if t["dec"] == "." else "Regions", fontsize=7)
+    ax[0, 0].add_patch(plt.Rectangle((cx - half - x0, cy - half - y0), 2 * half, 2 * half, fill=False,
+                                     edgecolor=(0.95, 0.75, 0.10), lw=0.8))
+    ax[2, 0].imshow(np.clip(full[zc], lo, hi), cmap="gray", vmin=lo, vmax=hi, interpolation="nearest")
     for j, (k, img) in enumerate(cols, start=1):
         ax[0, j].imshow(np.clip(img[crop], lo, hi), cmap="gray", vmin=lo, vmax=hi, interpolation="nearest")
         im = ax[1, j].imshow((img - full)[crop], cmap="gray", vmin=-rlim, vmax=rlim, interpolation="nearest")
+        ax[2, j].imshow(np.clip(img[zc], lo, hi), cmap="gray", vmin=lo, vmax=hi, interpolation="nearest")
         title = {"Mayo": "Mayo 10 %", "PIDA_global": "PIDA glob."}.get(k, k)
         ax[0, j].set_title(title, fontsize=7)
         d = (img - full)
@@ -218,13 +232,17 @@ def fig6_ct(t, out, name):
             s.set_visible(False)
     ax[0, 0].set_ylabel(t["img"], fontsize=7)
     ax[1, 0].set_ylabel(t["res"], fontsize=7)
-    fig.subplots_adjust(left=0.03, right=0.93, top=0.90, bottom=0.02, wspace=0.04, hspace=0.12)
-    cax = fig.add_axes([0.945, 0.06, 0.012, 0.36])
+    ax[2, 0].set_ylabel(t["zoom"], fontsize=7)
+    fig.subplots_adjust(left=0.03, right=0.93, top=0.93, bottom=0.01, wspace=0.04, hspace=0.10)
+    pos = ax[1, n - 1].get_position()
+    cax = fig.add_axes([0.945, pos.y0, 0.012, pos.height])
     cb = fig.colorbar(im, cax=cax, ticks=[-rlim, 0, rlim])
     cb.ax.tick_params(labelsize=7, length=2)
     cb.set_ticklabels([f"−{rlim}", "0", f"{rlim}"])
     cb.set_label("HU", fontsize=7)
     print(f"  Fig6 patient {results['f6_patient']} (rule: {results['f6_rule']}), RNR {results['f6_rnr']:.3f}")
+    print(f"  Fig6 detail: rows {cy - half}-{cy + half}, columns {cx - half}-{cx + half} "
+          f"({2 * half * float(z['sp'][0]):.0f} mm square)")
     os.makedirs(out, exist_ok=True)
     for ext in ("pdf", "eps"):
         fig.savefig(os.path.join(out, f"{name}.{ext}"), pad_inches=0.01, dpi=600)

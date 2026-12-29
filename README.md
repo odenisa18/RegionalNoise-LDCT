@@ -121,25 +121,26 @@ The detector is trained once and then frozen. Every condition below is run with 
 
 | Experiment (Table 2) | Condition names | Script | Paper |
 |---|---|---|---|
-| Implementation tests | — | `tests/test_phantom.py` | Methods |
-| Phantoms, 100 realizations | — | `01_phantoms/e4_phantom_monte_carlo.py`, `e4b_variability.py` | Fig. 2b |
-| Mayo validation, M5 | — | `02_mayo_validation/compare_with_mayo.py`, `mayo_agreement_plots.py` | Table 4 |
-| Mayo validation, M1–M4 and PIDA | — | `02_mayo_validation/e3_calibrated_comparators.py`, `09_factorial_and_pida/r5_mayo_image_models.py`, `e2p2_mayo_pida.py`, `f6_f7_mayo_figures.py` | Table 4, Figs. 2a, 3, 4 |
-| Mask sensitivity, 30 configurations | — | `09_factorial_and_pida/r6_mask_sensitivity.py`; results in `02_mayo_validation/results_mayo/r6_masks/` | Sections 2.5, 3.1; Limitations |
-| Relative dose 50/25/10 % | `dose_50`, `dose_25`, `dose_10` | `03_luna16_detection/generate_doses.py`, `detect.py`, `compare_conditions.py`; `04_dose_levels/run_dose_levels.py` | Table 5, Fig. 5 |
+| Implementation tests | — | `tests/test_phantom.py` | Methods; Table S5 |
+| Phantoms, 100 realizations | — | `01_phantoms/e4_phantom_monte_carlo.py`, `e4b_variability.py` | Fig. 2b; Tables S6, S7 |
+| Mayo validation, M5 | — | `02_mayo_validation/compare_with_mayo.py`, `mayo_agreement_plots.py` | Table 3; Tables S8, S11 |
+| Mayo validation, M1–M4 and PIDA | — | `02_mayo_validation/e3_calibrated_comparators.py`, `09_factorial_and_pida/r5_mayo_image_models.py`, `e2p2_mayo_pida.py`, `f6_f7_mayo_figures.py` | Table 3, Figs. 2a, 3, 4; Tables S9, S10 |
+| Mask sensitivity, 30 configurations | — | `09_factorial_and_pida/r6_mask_sensitivity.py`; results in `02_mayo_validation/results_mayo/r6_masks/` | Sections 2.5, 3.1; Limitations; Table S12 |
+| Relative dose 50/25/10 % | `dose_50`, `dose_25`, `dose_10` | `03_luna16_detection/generate_doses.py`, `detect.py`, `compare_conditions.py`; `04_dose_levels/run_dose_levels.py` | Fig. 5; Table S13 |
 | Second realization; fixed exposure | `E1_sino_d10_s2`; `E9_sino_40mAs`, `E9_sino_20mAs` | `07_control_experiments/run_experiments.py` | Fig. 5 |
 | Amplitude ±8 % | `E5_sino_d10_x092`, `E5_sino_d10_x108` | `07_control_experiments/run_e5_e2l.py` | Fig. 5 |
-| Tissue matching (M1, M2) | `E2_white_d10`, `E2_nps_d10` | `run_experiments.py` | Table 6, Fig. 6 |
-| Replication of tissue matching | `E2R_white_d10_s2`, `E2R_nps_d10_s2` | `run_experiments.py` | Table 6, Fig. 6 |
-| Lung matching | `E2L_white_d10`, `E2L_nps_d10` | `run_e5_e2l.py` | Table 6, Fig. 6 |
-| Local map, one realization (M4) | `E2V_nps_d10` | `run_e2v.py` | Table 6, Fig. 6 |
-| Factorial M1–M4, two realizations | `Fa_*`, `Fb_*` (`M1_white_global`, `M2_nps_global`, `M3_white_map`, `M4_nps_map`) | `09_factorial_and_pida/r3_factorial_luna16.py`, `r4_contrasts.py` | Table 8, Fig. 6 |
-| PIDA on LUNA16 | `PIDA_global_d10`, `PIDA_lung_d10` | `09_factorial_and_pida/e2p3_pida_luna16.py` | Table 6, Fig. 6 |
-| FROC audit | — | `09_factorial_and_pida/r1_cpm_audit.py` | Table 7, Fig. 7 |
-| −1024 HU floor audit | — | `r3_factorial_luna16.py --audit-ceiling` | Results |
-| 150 HU stratum threshold | — | `09_factorial_and_pida/r2_hu_threshold.py` | Table 9 |
-| Strata and nodules | — | `05_natural_noise/`, `06_nodule_level/` (A1–A9) | Table 6, Fig. 8 |
-| Patient-level bootstrap | — | `08_checks/patient_bootstrap.py`, `audit_split.py` | Results |
+| Tissue matching (M1, M2) | `E2_white_d10`, `E2_nps_d10` | `run_experiments.py` | Table 4, Fig. 6 |
+| Replication of tissue matching | `E2R_white_d10_s2`, `E2R_nps_d10_s2` | `run_experiments.py` | Table 4, Fig. 6; Table S18 |
+| Lung matching | `E2L_white_d10`, `E2L_nps_d10` | `run_e5_e2l.py` | Table 4, Fig. 6; Table S18 |
+| Local map, one realization (M4) | `E2V_nps_d10` | `run_e2v.py` | Table 4, Fig. 6 |
+| Factorial M1–M4, two realizations | `Fa_*`, `Fb_*` (`M1_white_global`, `M2_nps_global`, `M3_white_map`, `M4_nps_map`) | `09_factorial_and_pida/r3_factorial_luna16.py`, `r4_contrasts.py` | Tables 4, 5, Fig. 6; Table S17 |
+| Main effects of texture and of the local map | — | `09_factorial_and_pida/r7_main_effects.py` (same resamples as `r4_contrasts.py`) | Abstract, Table 5 (last two rows), Discussion |
+| PIDA on LUNA16 | `PIDA_global_d10`, `PIDA_lung_d10` | `09_factorial_and_pida/e2p3_pida_luna16.py` | Table 4, Fig. 6 |
+| FROC audit | — | `09_factorial_and_pida/r1_cpm_audit.py` | Fig. 7; Tables S14, S15 |
+| −1024 HU floor audit | — | `r3_factorial_luna16.py --audit-ceiling`; ordinary SD before and after the floor, and the NPS checks of the Mayo curves: `09_factorial_and_pida/r8_clipping_nps_checks.py` | Section 3.1, Discussion; Table S22 |
+| 150 HU stratum threshold | — | `09_factorial_and_pida/r2_hu_threshold.py` | Tables S19, S20 |
+| Strata and nodules | — | `05_natural_noise/`, `06_nodule_level/` (A1–A9) | Fig. 8; Tables S16, S23–S27 |
+| Patient-level bootstrap | — | `08_checks/patient_bootstrap.py`, `audit_split.py` | Results; Table S21 |
 
 Each script documents in its docstring:
 - its inputs and outputs;
