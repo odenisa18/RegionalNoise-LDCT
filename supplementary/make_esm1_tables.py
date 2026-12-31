@@ -549,6 +549,56 @@ table(f"PIDA restricted to the {r12['n_exact']} scans whose DICOM kernel has an 
       note=f"{r12['n_standard_fallback']} scans received the \\texttt{{standard}} kernel (DICOM kernels: {fb}); by stratum: "
            + ", ".join(f"{esc(k)} {v}" for k, v in r12["n_fallback_by_stratum"].items()) + ".")
 
+# ============================================================================================ processing chain (E-C1)
+section("Noise along the processing chain (E-C1)")
+T.append("Stages: G, noise as generated; F, after the $-1024$\\,HU floor (none for PIDA); R, after the detector resampling; "
+         "D, detector input, after the $[-1024, 300]$\\,HU window (HU equivalents). Storage as 16-bit integers, measured between F "
+         "and R, is in the source files. RNR: ratio of lung to soft-tissue noise. SD (HU): ordinary standard deviation of the added noise, median over patients or scans. The errors compare each model with the reference "
+         "at the same stage: the ordinary standard deviation (SD) in the lung and in soft tissue, and the robust estimator of the "
+         "simulator (MAD) in soft tissue. Clipped: lung voxels changed by the floor (F) or by the window (D).\n\n")
+
+
+def chain_rows(S, models, ref):
+    out = []
+    for m in models:
+        for s in "GFRD":
+            d = S[m][s]
+
+            def g_(k, dec, sign=False):
+                v = d.get(k)
+                return "--" if v is None or v.get("median") is None else n(v["median"], dec, sign)
+
+            def e_(k):
+                v = d.get(f"err_vs_{ref}." + k)
+                if m == ref or v is None or v.get("median") is None:
+                    return "--"
+                return n(v["median"], 1, True) + (" " + ci(v["CI95"], 1) if v.get("CI95") else "")
+
+            c = d.get({"F": "lung.changed_by_floor", "D": "lung.changed_by_window"}.get(s, ""))
+            c = "--" if c is None or c.get("median") is None else n(100 * c["median"], 1)
+            out.append([{"PIDA_global": "Global PIDA", "REF10": "Reference"}.get(m, m) if s == "G" else "", s, g_("rnr", 3), g_("lung.sd", 1), g_("tissue.sd", 1),
+                        e_("lung.sd"), e_("tissue.sd"), e_("tissue.mad"), g_("lung.mean", 1, True), g_("lung.skew", 2, True), c])
+    return out
+
+
+H = ("Model & Stage & RNR & Lung SD (HU) & Tissue SD (HU) & Lung SD error (\\%) & Tissue SD error (\\%) & Tissue MAD error (\\%) & Lung mean (HU) & "
+     "Lung skewness & Clipped (\\%)")
+CS = ("@{}l l r *{2}{>{\\raggedleft\\arraybackslash}p{0.95cm}} l l l "
+      "*{3}{>{\\raggedleft\\arraybackslash}p{0.95cm}}@{}")
+ec = load("02_mayo_validation/results_mayo/ec1_chain/ec1_mayo_summary.json")
+table(f"Noise along the processing chain on the {ec['n_patients']} Mayo validation patients (median [95\\% CI]); errors against the "
+      "projection-noise-insertion reference", "tab:ec1mayo", CS, H,
+      chain_rows(ec["summary"], ["REF10", "M5", "M1", "M2", "M3", "M4", "PIDA_global"], "REF10"),
+      ["02_mayo_validation/results_mayo/ec1_chain/ec1_mayo_summary.json"], size="\\tiny",
+      note="The reference is available only as distributed, so its stages G and F are the same image.")
+el = load("09_factorial_and_pida/results/paper1/ec1_chain/ec1_luna_summary.json")
+for gk, gname, lab in (("<=150", "simulated noise $\\le150$\\,HU", "le"), (">150", "simulated noise $>150$\\,HU", "gt"),
+                       ("BONE", "BONE kernel", "bone"), ("other", "other kernels", "other")):
+    table(f"Noise along the processing chain on LUNA16, {gname} ({el['groups'][gk]['n']} of the {el['n_scans']} scans of the audit; "
+          "median [95\\% CI]); errors against the simulator (M5)", "tab:ec1" + lab, CS, H,
+          chain_rows(el["groups"][gk]["summary"], ["M5", "M1", "M2", "M3", "M4", "PIDA_global"], "M5"),
+          ["09_factorial_and_pida/results/paper1/ec1_chain/ec1_luna_summary.json"], size="\\tiny")
+
 # ============================================================================================ natural noise
 nn = load("05_natural_noise/results/dose_natural_v2.json")
 section("Observational analysis of natural noise")

@@ -54,7 +54,7 @@ It does **not** contain:
 | FROC / CPM | `evaluation/froc_luna16.py` |
 | Factorial analysis | `experiments/09_factorial_and_pida/r3_factorial_luna16.py`, `r4_contrasts.py` |
 | Bootstrap | scans, paired: `03_luna16_detection/compare_conditions.py`, `06_nodule_level/a7_strata_experiments.py`; patients: `08_checks/patient_bootstrap.py`, `09_factorial_and_pida/revision_common.py` |
-| Seeds | `stable_seed()` / `stable()`: CRC32 of (scan UID, condition, realization), so every realization is reproducible; the seed of each experiment is listed in Supplementary Material 1, Table S4 |
+| Seeds | `stable_seed()` / `stable()`: CRC32 of (scan UID, condition, realization), so every realization is reproducible; the seed of each experiment is listed in Supplementary Material 1, Table S5 |
 | LUNA16 partitions | `detector/datasplit_v4/` (test fold k = official LUNA16 subset k); 888-scan selection in `results/predictions/step4/selections/` |
 | Pre-specified rules | `experiments/07_control_experiments/PRESPECIFIED_RULES.md` and the docstrings of the scripts; see also [Protocol and chronology](#protocol-and-chronology) |
 
@@ -126,31 +126,35 @@ The Mayo analyses write next to their scripts (`results_mayo/`).
 
 The detector is trained once and then frozen. Every condition below is run with the same 10 fold models.
 
-| Experiment (Table 2) | Condition names | Script | Paper |
+| Experiment (Table S2) | Condition names | Script | Paper |
 |---|---|---|---|
-| Implementation tests | — | `tests/test_phantom.py` | Methods; Table S6 |
-| Phantoms, 100 realizations | — | `01_phantoms/e4_phantom_monte_carlo.py`, `e4b_variability.py` | Fig. 2b; Tables S7, S8 |
-| Mayo validation, M5 | — | `02_mayo_validation/compare_with_mayo.py`, `mayo_agreement_plots.py` | Table 3; Tables S9, S12 |
-| Mayo validation, M1–M4 and PIDA | — | `02_mayo_validation/e3_calibrated_comparators.py`, `09_factorial_and_pida/r5_mayo_image_models.py`, `e2p2_mayo_pida.py`, `f6_f7_mayo_figures.py` | Table 3, Figs. 2a, 3, 4; Tables S10, S11 |
-| Mask sensitivity, 30 configurations | — | `09_factorial_and_pida/r6_mask_sensitivity.py`; results in `02_mayo_validation/results_mayo/r6_masks/` | Sections 2.5, 3.1; Limitations; Table S13 |
-| Exposure 50/25/10 % of the original acquired exposure | `dose_50`, `dose_25`, `dose_10` | `03_luna16_detection/generate_doses.py`, `detect.py`, `compare_conditions.py`; `04_dose_levels/run_dose_levels.py` | Fig. 5; Table S14 |
+| Implementation tests | — | `tests/test_phantom.py` | Methods; Table S7 |
+| Phantoms, 100 realizations | — | `01_phantoms/e4_phantom_monte_carlo.py`, `e4b_variability.py` | Fig. 2b; Tables S8, S9 |
+| Mayo validation, M5 | — | `02_mayo_validation/compare_with_mayo.py`, `mayo_agreement_plots.py` | Table 2; Tables S10, S13 |
+| Mayo validation, M1–M4 and PIDA | — | `02_mayo_validation/e3_calibrated_comparators.py`, `09_factorial_and_pida/r5_mayo_image_models.py`, `e2p2_mayo_pida.py`, `f6_f7_mayo_figures.py` | Table 2, Figs. 2a, 3, 4; Tables S11, S12 |
+| Mask sensitivity, 30 configurations | — | `09_factorial_and_pida/r6_mask_sensitivity.py`; results in `02_mayo_validation/results_mayo/r6_masks/` | Sections 2.5, 3.1; Limitations; Table S14 |
+| Exposure 50/25/10 % of the original acquired exposure | `dose_50`, `dose_25`, `dose_10` | `03_luna16_detection/generate_doses.py`, `detect.py`, `compare_conditions.py`; `04_dose_levels/run_dose_levels.py` | Fig. 5; Table S15 |
 | Second realization; fixed exposure | `E1_sino_d10_s2`; `E9_sino_40mAs`, `E9_sino_20mAs` | `07_control_experiments/run_experiments.py` | Fig. 5 |
 | Amplitude ±8 % | `E5_sino_d10_x092`, `E5_sino_d10_x108` | `07_control_experiments/run_e5_e2l.py` | Fig. 5 |
 | Tissue matching (M1, M2) | `E2_white_d10`, `E2_nps_d10` | `run_experiments.py` | Table 4, Fig. 6 |
-| Replication of tissue matching | `E2R_white_d10_s2`, `E2R_nps_d10_s2` | `run_experiments.py` | Table 4, Fig. 6; Table S19 |
-| Lung matching | `E2L_white_d10`, `E2L_nps_d10` | `run_e5_e2l.py` | Table 4, Fig. 6; Table S19 |
+| Replication of tissue matching | `E2R_white_d10_s2`, `E2R_nps_d10_s2` | `run_experiments.py` | Table 4, Fig. 6; Table S20 |
+| Lung matching | `E2L_white_d10`, `E2L_nps_d10` | `run_e5_e2l.py` | Table 4, Fig. 6; Table S20 |
 | Local map, one realization (M4) | `E2V_nps_d10` | `run_e2v.py` | Table 4, Fig. 6 |
-| Factorial M1–M4, two realizations | `Fa_*`, `Fb_*` (`M1_white_global`, `M2_nps_global`, `M3_white_map`, `M4_nps_map`) | `09_factorial_and_pida/r3_factorial_luna16.py`, `r4_contrasts.py` | Tables 4, 5, Fig. 6; Table S18 |
+| Factorial M1–M4, two realizations | `Fa_*`, `Fb_*` (`M1_white_global`, `M2_nps_global`, `M3_white_map`, `M4_nps_map`) | `09_factorial_and_pida/r3_factorial_luna16.py`, `r4_contrasts.py` | Tables 4, 5, Fig. 6; Table S19 |
 | Main effects of texture and of the local map | — | `09_factorial_and_pida/r7_main_effects.py` (same resamples as `r4_contrasts.py`) | Abstract, Table 5 (last two rows), Discussion |
 | PIDA on LUNA16 | `PIDA_global_d10`, `PIDA_lung_d10` | `09_factorial_and_pida/e2p3_pida_luna16.py` | Table 4, Fig. 6 |
-| FROC audit | — | `09_factorial_and_pida/r1_cpm_audit.py` | Fig. 7; Tables S15, S16 |
-| −1024 HU floor audit | — | `r3_factorial_luna16.py --audit-ceiling`; ordinary SD before and after the floor, and the NPS checks of the Mayo curves: `09_factorial_and_pida/r8_clipping_nps_checks.py` | Section 3.1, Discussion; Table S23 |
-| 150 HU stratum threshold | — | `09_factorial_and_pida/r2_hu_threshold.py` | Tables S20, S21 |
-| Strata and nodules | — | `05_natural_noise/`, `06_nodule_level/` (A1–A9) | Fig. 8; Tables S17, S24–S27, S31 |
-| Patient-level bootstrap | — | `08_checks/patient_bootstrap.py`, `audit_split.py` | Results; Table S22 |
-| Share of the M2 − M5 difference recovered by the local map, 5000 patient resamples | — | `09_factorial_and_pida/r10_recovery_bootstrap.py` | Abstract, Section 3.4, Discussion; Table S28 |
-| NPS shape metrics of the Mayo validation | — | `09_factorial_and_pida/r11_nps_shape_metrics.py` (reads `f7_curves.json` of `f6_f7_mayo_figures.py`) | Section 3.1; Table S29 |
-| PIDA on scans with an exactly matched kernel | — | `09_factorial_and_pida/r12_pida_compatible_kernels.py` | Section 3.4; Table S30 |
+| FROC audit | — | `09_factorial_and_pida/r1_cpm_audit.py` | Fig. 7; Tables S16, S17 |
+| −1024 HU floor audit | — | `r3_factorial_luna16.py --audit-ceiling`; ordinary SD before and after the floor, and the NPS checks of the Mayo curves: `09_factorial_and_pida/r8_clipping_nps_checks.py` | Section 3.1, Discussion; Table S24 |
+| Scans with a floor below −1024 HU; main contrasts without them (added 30 Dec 2026, descriptive) | — | `09_factorial_and_pida/r13_floor_sensitivity.py`; results in `results/paper1/r13_floor/` | Supplementary Material 1, Section 2.1 |
+| 150 HU stratum threshold | — | `09_factorial_and_pida/r2_hu_threshold.py` | Tables S21, S22 |
+| Strata and nodules | — | `05_natural_noise/`, `06_nodule_level/` (A1–A9) | Fig. 8; Tables S18, S25–S28, S37 |
+| Patient-level bootstrap | — | `08_checks/patient_bootstrap.py`, `audit_split.py` | Results; Table S23 |
+| Share of the M2 − M5 difference recovered by the local map, 5000 patient resamples | — | `09_factorial_and_pida/r10_recovery_bootstrap.py` | Abstract, Section 3.4, Discussion; Table S29 |
+| NPS shape metrics of the Mayo validation | — | `09_factorial_and_pida/r11_nps_shape_metrics.py` (reads `f7_curves.json` of `f6_f7_mayo_figures.py`) | Section 3.1; Table S30 |
+| PIDA on scans with an exactly matched kernel | — | `09_factorial_and_pida/r12_pida_compatible_kernels.py` | Section 3.4; Table S31 |
+
+Docstrings and comments written before 30 Dec 2026 call the Mayo validation table "Table 3"; it is Table 2 of the
+article.
 
 The three audits below were requested on 29 Dec 2026. Their protocols (scan selection, stop checks and the rule
 for raising E-C2 to P0) were written in the docstrings before any run, and they are summarised in
@@ -158,9 +162,23 @@ for raising E-C2 to P0) were written in the docstrings before any run, and they 
 
 | Audit | Script | Output |
 |---|---|---|
-| E-C1: regional noise along the processing chain (generated noise, floor, int16, resampling, detector input), Mayo and LUNA16 | `09_factorial_and_pida/ec1_chain_mayo.py`, `ec1_chain_luna16.py`; shared code `ec1_common.py`; the Mayo noise fields come from `r9_mayo_floor.py`, which is not run on its own | `results_mayo/ec1_chain/`, `results/paper1/ec1_chain/` |
-| E-C2: the detector on M2, M4 and M5 without the early floor (run only if the E-C1 rule triggers) | `09_factorial_and_pida/ec2_common_clipping.py` | `results/paper1/ec2_convention/` |
+| E-C1: regional noise along the processing chain (generated noise, floor, int16, resampling, detector input), Mayo and LUNA16 | `09_factorial_and_pida/ec1_chain_mayo.py`, `ec1_chain_luna16.py`; shared code `ec1_common.py`; the Mayo noise fields come from `r9_mayo_floor.py`, which is not run on its own | `results_mayo/ec1_chain/`, `results/paper1/ec1_chain/`; article Table 3 (rows written by `supplementary/make_tab_stages.py`), Tables S32–S36; Fig. S1 by `figures/make_figure_s1.py` from the slice file that the LUNA16 script saves (not redistributed) |
+| E-C2: the detector on M2, M4 and M5 without the early floor (priority set by the E-C1 rule, which did not trigger; results not yet reported) | `09_factorial_and_pida/ec2_common_clipping.py` | `results/paper1/ec2_convention/` |
 | E-M1, stage A: audit of the Mayo chest lesion annotations (the TCIA sheet is passed with `--lesions`) | `09_factorial_and_pida/em1_mayo_annotation_audit.py` | `results_mayo/em1_audit/` |
+
+### Recomputing Table 5 from the archived predictions
+
+This needs no CT images, GPU or trained weights. Copy the archived predictions into the layout the scripts expect:
+
+```bash
+export NOISE_STUDY_HOME=$PWD/study_home
+mkdir -p $NOISE_STUDY_HOME/project/results $NOISE_STUDY_HOME/luna16_eval/evalfix/annotations
+cp -r results/predictions/* $NOISE_STUDY_HOME/project/results/
+cp results/luna16_evaluation/*.csv $NOISE_STUDY_HOME/luna16_eval/evalfix/annotations/
+python experiments/09_factorial_and_pida/r4_contrasts.py --bootstrap 2000   # --bootstrap 5 for a quick check
+```
+
+The estimates do not depend on the number of resamples; the confidence intervals do.
 
 Each script documents in its docstring:
 - its inputs and outputs;
@@ -174,7 +192,7 @@ comparison into one table for checking against the manuscript.
 
 - **Dated protocol:** Supplementary Material 1, Table S1, gives the chronology of the experiments and of the rules
   that governed them, with the status of each in the article. Analyses added after earlier results were known are
-  labelled descriptive in the article (Table 2) and here.
+  labelled descriptive in the article (Table S2) and here.
 - **Rules fixed before a run:** `experiments/07_control_experiments/PRESPECIFIED_RULES.md` and the docstrings of
   the scripts, each with its date.
 - **Limits of this record:** this repository was created after most experiments, so its git history, or a release,
@@ -216,7 +234,10 @@ token-for-token identical to the code that produced the results. The strings tha
 - **Files derived from the MONAI tutorials** in `detector/code/`: Apache-2.0, as stated in their headers.
 - **LUNA16 annotations and the predictions derived from LUNA16:** CC BY 4.0. Please cite the LUNA16 challenge and
   LIDC-IDRI.
-- **Mayo data:** obtained from TCIA under its licence; not redistributed here.
+- **Mayo data:** obtained from TCIA under its licence; not redistributed here. Please cite the dataset (McCollough C, et al.:
+  Low Dose CT Image and Projection Data, Version 8, The Cancer Imaging Archive, 2020,
+  https://doi.org/10.7937/9npb-2637). The collection was created with the support of grants EB017095 and EB017185 from
+  the National Institute of Biomedical Imaging and Bioengineering (PI Cynthia McCollough), which did not fund this study.
 
 ## Citation
 
